@@ -19,7 +19,6 @@ export class JwtTokenService implements ITokenService {
   sign(payload: TokenPayload): string {
     return jwt.sign(payload, env.JWT_SECRET, {
       expiresIn: env.JWT_EXPIRES_IN as any,
-      subject: payload.sub,
     });
   }
 

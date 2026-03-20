@@ -23,7 +23,6 @@ class JwtTokenService {
     sign(payload) {
         return jsonwebtoken_1.default.sign(payload, env_1.env.JWT_SECRET, {
             expiresIn: env_1.env.JWT_EXPIRES_IN,
-            subject: payload.sub,
         });
     }
     verify(token) {
