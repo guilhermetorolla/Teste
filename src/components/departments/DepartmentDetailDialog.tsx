@@ -25,7 +25,15 @@ export function DepartmentDetailDialog({ open, onOpenChange, department, employe
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto p-0">
+        {/* Cover Image */}
+        {department.coverImage && (
+          <div className="h-40 overflow-hidden rounded-t-lg">
+            <img src={department.coverImage} alt={department.name} className="w-full h-full object-cover" />
+          </div>
+        )}
+
+        <div className="p-6 pt-4">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `hsl(${department.color} / 0.15)` }}>
