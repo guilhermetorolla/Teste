@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import DashboardPage from "./pages/DashboardPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import PublicFormPage from "./pages/PublicFormPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +42,9 @@ const App = () => (
               <Route path="/lider" element={<PlaceholderPage title="Painel do Líder" description="Gestão da equipe" />} />
               <Route path="/admin" element={<PlaceholderPage title="Administração" description="Configurações do sistema" />} />
             </Route>
+
+            {/* Rota pública — sem autenticação */}
+            <Route path="/formulario/:token" element={<PublicFormPage />} />
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
