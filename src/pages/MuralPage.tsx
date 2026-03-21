@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useMuralStore } from "@/hooks/useMuralStore";
 import { MuralConfigDialog } from "@/components/mural/MuralConfigDialog";
+import { AppLayout } from "@/components/layout/AppLayout";
 import { FEEDBACK_TYPES, type FeedbackEntry } from "@/data/feedbackTypes";
 import { playRecognitionChime, playApplause } from "@/lib/notificationSound";
 import {
@@ -91,6 +92,7 @@ export default function MuralPage() {
   const isNewHighlight = !!newFeedback;
 
   return (
+    <AppLayout>
     <div className="min-h-[calc(100vh-4rem)] bg-background relative overflow-x-hidden">
       {/* ── Celebration overlay ── */}
       {showCelebration && config.enableEffects && <CelebrationOverlay />}
@@ -210,6 +212,7 @@ export default function MuralPage() {
 
       <MuralConfigDialog open={configOpen} onClose={() => setConfigOpen(false)} config={config} onSave={updateConfig} departments={departments} />
     </div>
+    </AppLayout>
   );
 }
 
