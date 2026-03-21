@@ -9,9 +9,11 @@ import { NewFeedbackDialog } from "@/components/feedbacks/NewFeedbackDialog";
 import { FeedbackDetailDialog } from "@/components/feedbacks/FeedbackDetailDialog";
 import { WalletDialog } from "@/components/feedbacks/WalletDialog";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
+import { useModerationStore } from "@/hooks/useModerationStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useAuth } from "@/hooks/useAuth";
 import { FEEDBACK_TYPES, type FeedbackEntry, type FeedbackType } from "@/data/feedbackTypes";
+import { analyzeContent, getModerationMessage } from "@/lib/moderationEngine";
 import {
   Coins, MessageSquare, Send, Trophy, Users, Search, Filter,
   Wallet, ArrowRight, Eye, EyeOff, Plus, Heart,
@@ -22,6 +24,7 @@ export default function FeedbacksPage() {
   const { user } = useAuth();
   const { data: employees = [] } = useEmployees();
   const { feedbacks, addFeedback, getWalletForUser } = useFeedbackStore();
+  const { addEntry: addModerationEntry } = useModerationStore();
   const { toast } = useToast();
 
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -83,11 +86,42 @@ export default function FeedbacksPage() {
   function handleSubmit(data: Parameters<typeof addFeedback>[0] extends infer T ? Omit<T, "fromId" | "fromName" | "fromAvatar" | "fromDepartment"> : never) {
     if (!user) return;
     const fromEmployee = employees.find((e) => e.id === user.id);
+    const fromAvatar = user.avatarUrl || `https://api.dicebear.com/8.x/avataaars/svg?seed=${user.name}`;
+    const fromDepartment = fromEmployee?.department ?? "Geral";
+    const fullText = `${data.title} ${data.message}`;
+
+    // Run moderation
+    const moderationResult = analyzeContent(fullText);
+
+    // Log moderation entry
+    addModerationEntry({
+      contentType: "feedback",
+      contentId: `pending-${Date.now()}`,
+      authorId: user.id,
+      authorName: user.name,
+      authorAvatar: fromAvatar,
+      recipientId: data.toId,
+      recipientName: data.toName,
+      fullContent: data.message,
+      result: moderationResult,
+    });
+
+    if (moderationResult.status === "blocked" || moderationResult.status === "review") {
+      const msg = getModerationMessage(moderationResult.status);
+      toast({
+        title: "Conteúdo não aprovado",
+        description: msg,
+        variant: "destructive",
+      });
+      return; // Don't publish or credit coins
+    }
+
+    // Approved — publish feedback and credit coins
     addFeedback({
       fromId: user.id,
       fromName: user.name,
-      fromAvatar: user.avatarUrl || `https://api.dicebear.com/8.x/avataaars/svg?seed=${user.name}`,
-      fromDepartment: fromEmployee?.department ?? "Geral",
+      fromAvatar: fromAvatar,
+      fromDepartment: fromDepartment,
       ...data,
     });
     toast({ title: "Feedback enviado!", description: `+${data.coins} coins para ${data.toName}` });
