@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import DashboardPage from "./pages/DashboardPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import DepartmentsPage from "./pages/DepartmentsPage";
+import CulturePage from "./pages/CulturePage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import PublicFormPage from "./pages/PublicFormPage";
 
