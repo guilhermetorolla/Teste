@@ -92,6 +92,7 @@ export default function MuralPage() {
   const isNewHighlight = !!newFeedback;
 
   return (
+    <AppLayout>
     <div className="min-h-[calc(100vh-4rem)] bg-background relative overflow-x-hidden">
       {/* ── Celebration overlay ── */}
       {showCelebration && config.enableEffects && <CelebrationOverlay />}
