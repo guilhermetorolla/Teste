@@ -214,26 +214,29 @@ export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartm
               <FormField control={form.control} name="color" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Cor</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: `hsl(${field.value})` }} />
-                          <SelectValue />
-                        </div>
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
                       {colorOptions.map((c) => (
-                        <SelectItem key={c.value} value={c.value}>
-                          <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: `hsl(${c.value})` }} />
-                            {c.label}
-                          </div>
-                        </SelectItem>
+                        <button
+                          key={c.value}
+                          type="button"
+                          title={c.label}
+                          onClick={() => field.onChange(c.value)}
+                          className={`w-7 h-7 rounded-full border-2 transition-all hover:scale-110 ${field.value === c.value ? "border-foreground ring-2 ring-ring ring-offset-2 ring-offset-background" : "border-transparent"}`}
+                          style={{ backgroundColor: `hsl(${c.value})` }}
+                        />
                       ))}
-                    </SelectContent>
-                  </Select>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={hslToHex(field.value)}
+                        onChange={(e) => field.onChange(hexToHsl(e.target.value))}
+                        className="w-7 h-7 rounded-md border border-input cursor-pointer bg-transparent p-0"
+                      />
+                      <span className="text-xs text-muted-foreground">Cor personalizada</span>
+                    </div>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )} />
