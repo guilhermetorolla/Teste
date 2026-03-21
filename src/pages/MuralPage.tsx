@@ -212,6 +212,7 @@ export default function MuralPage() {
 
       <MuralConfigDialog open={configOpen} onClose={() => setConfigOpen(false)} config={config} onSave={updateConfig} departments={departments} />
     </div>
+    </AppLayout>
   );
 }
 
