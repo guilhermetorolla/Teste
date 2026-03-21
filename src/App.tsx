@@ -40,7 +40,7 @@ const App = () => (
               <Route path="/cultura" element={<CulturePage />} />
               <Route path="/feedbacks" element={<FeedbacksPage />} />
               <Route path="/feedbacks/novo" element={<FeedbacksPage />} />
-              <Route path="/aprovacoes" element={<PlaceholderPage title="Aprovações" description="Feedbacks pendentes" />} />
+              <Route path="/aprovacoes" element={<ApprovalsPage />} />
               <Route path="/ranking" element={<PlaceholderPage title="Ranking" description="Ranking de colaboradores" />} />
               <Route path="/mural" element={<PlaceholderPage title="Mural" description="Mural de reconhecimentos" />} />
               <Route path="/lider" element={<PlaceholderPage title="Painel do Líder" description="Gestão da equipe" />} />
