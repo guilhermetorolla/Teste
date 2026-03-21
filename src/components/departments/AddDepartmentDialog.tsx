@@ -40,6 +40,9 @@ interface Props {
 }
 
 export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartment, leaders }: Props) {
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -62,10 +65,21 @@ export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartm
         color: editingDepartment.color,
         notes: editingDepartment.notes || "",
       });
+      setCoverPreview(editingDepartment.coverImage || null);
     } else {
       form.reset({ name: "", description: "", leader: "", status: "active", color: "222 73% 33%", notes: "" });
+      setCoverPreview(null);
     }
   }, [editingDepartment, open, form]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setCoverPreview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
 
   const onSubmit = (values: FormValues) => {
     const leaderEntry = leaders.find((l) => l.name === values.leader);
@@ -81,6 +95,7 @@ export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartm
       status: values.status,
       createdAt: editingDepartment?.createdAt || new Date().toISOString(),
       notes: values.notes,
+      coverImage: coverPreview || editingDepartment?.coverImage,
     };
     onSave(dept);
     onOpenChange(false);
@@ -88,7 +103,7 @@ export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartm
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{editingDepartment ? "Editar Departamento" : "Novo Departamento"}</DialogTitle>
           <DialogDescription>
@@ -98,6 +113,53 @@ export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartm
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {/* Cover Image Upload */}
+            <div>
+              <label className="text-sm font-medium text-foreground mb-2 block">Foto de capa</label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              {coverPreview ? (
+                <div className="relative rounded-lg overflow-hidden h-36 bg-muted">
+                  <img src={coverPreview} alt="Capa" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/0 hover:bg-black/30 transition-colors flex items-center justify-center gap-2 opacity-0 hover:opacity-100">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <ImagePlus className="w-3.5 h-3.5" />Trocar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={() => setCoverPreview(null)}
+                    >
+                      <X className="w-3.5 h-3.5" />Remover
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full h-28 rounded-lg border-2 border-dashed border-border hover:border-primary/40 bg-muted/30 hover:bg-muted/50 transition-colors flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-foreground"
+                >
+                  <ImagePlus className="w-6 h-6" />
+                  <span className="text-xs font-medium">Clique para adicionar uma foto de capa</span>
+                  <span className="text-xs text-muted-foreground">JPG, PNG ou WebP • Máx. 5MB</span>
+                </button>
+              )}
+            </div>
+
             <FormField control={form.control} name="name" render={({ field }) => (
               <FormItem>
                 <FormLabel>Nome do departamento *</FormLabel>
