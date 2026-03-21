@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useMuralStore } from "@/hooks/useMuralStore";
 import { MuralConfigDialog } from "@/components/mural/MuralConfigDialog";
+import { AppLayout } from "@/components/layout/AppLayout";
 import { FEEDBACK_TYPES, type FeedbackEntry } from "@/data/feedbackTypes";
 import { playRecognitionChime, playApplause } from "@/lib/notificationSound";
 import {
