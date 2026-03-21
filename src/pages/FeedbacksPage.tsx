@@ -9,9 +9,11 @@ import { NewFeedbackDialog } from "@/components/feedbacks/NewFeedbackDialog";
 import { FeedbackDetailDialog } from "@/components/feedbacks/FeedbackDetailDialog";
 import { WalletDialog } from "@/components/feedbacks/WalletDialog";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
+import { useModerationStore } from "@/hooks/useModerationStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useAuth } from "@/hooks/useAuth";
 import { FEEDBACK_TYPES, type FeedbackEntry, type FeedbackType } from "@/data/feedbackTypes";
+import { analyzeContent, getModerationMessage } from "@/lib/moderationEngine";
 import {
   Coins, MessageSquare, Send, Trophy, Users, Search, Filter,
   Wallet, ArrowRight, Eye, EyeOff, Plus, Heart,
