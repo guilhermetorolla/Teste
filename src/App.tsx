@@ -12,6 +12,7 @@ import CulturePage from "./pages/CulturePage";
 import FeedbacksPage from "./pages/FeedbacksPage";
 import ApprovalsPage from "./pages/ApprovalsPage";
 import RankingPage from "./pages/RankingPage";
+import MuralPage from "./pages/MuralPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import PublicFormPage from "./pages/PublicFormPage";
 
