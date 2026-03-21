@@ -179,7 +179,18 @@ export function AddDepartmentDialog({ open, onOpenChange, onSave, editingDepartm
             <FormField control={form.control} name="leader" render={({ field }) => (
               <FormItem>
                 <FormLabel>Líder/Responsável *</FormLabel>
-                <FormControl><Input placeholder="Nome do responsável" {...field} /></FormControl>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione um colaborador" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {leaders.map((l) => (
+                      <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )} />
