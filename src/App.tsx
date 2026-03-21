@@ -35,7 +35,7 @@ const App = () => (
               <Route path="/colaboradores" element={<EmployeesPage />} />
               <Route path="/colaboradores/:id" element={<PlaceholderPage title="Perfil" description="Perfil do colaborador" />} />
               <Route path="/departamentos" element={<DepartmentsPage />} />
-              <Route path="/cultura" element={<PlaceholderPage title="Cultura" description="Valores da empresa" />} />
+              <Route path="/cultura" element={<CulturePage />} />
               <Route path="/feedbacks" element={<PlaceholderPage title="Feedbacks" description="Histórico de reconhecimentos" />} />
               <Route path="/feedbacks/novo" element={<PlaceholderPage title="Novo Feedback" description="Criar reconhecimento" />} />
               <Route path="/aprovacoes" element={<PlaceholderPage title="Aprovações" description="Feedbacks pendentes" />} />
