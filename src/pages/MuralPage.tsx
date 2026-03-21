@@ -472,13 +472,17 @@ function HighlightCard({ feedback, isNew, enableEffects }: { feedback: FeedbackE
 // Feed Item
 // ─────────────────────────────────────────────────
 
-function FeedItem({ feedback, isNew }: { feedback: FeedbackEntry; isNew: boolean }) {
+function FeedItem({ feedback, isNew, index = 0 }: { feedback: FeedbackEntry; isNew: boolean; index?: number }) {
   return (
     <div
       className={`rounded-xl border bg-card p-3 transition-all duration-500 ${
         isNew ? "border-primary/50 shadow-lg" : "border-border/50"
       }`}
-      style={isNew ? { animation: "muralFeedSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards" } : {}}
+      style={{
+        animation: isNew
+          ? "muralFeedSlideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards"
+          : `muralFeedFadeIn 0.4s ${index * 0.05}s ease-out both`,
+      }}
     >
       <div className="flex items-center gap-2.5 mb-1.5">
         <img src={feedback.toAvatar} alt="" className={`w-8 h-8 rounded-full ${isNew ? "ring-2 ring-primary/50" : ""}`} />
@@ -498,9 +502,13 @@ function FeedItem({ feedback, isNew }: { feedback: FeedbackEntry; isNew: boolean
         <span>{new Date(feedback.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
       </div>
       <style>{`
-        @keyframes muralFeedSlide {
-          0% { opacity: 0; transform: translateX(-20px); }
-          100% { opacity: 1; transform: translateX(0); }
+        @keyframes muralFeedSlideDown {
+          0% { opacity: 0; transform: translateY(-30px) scale(0.95); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes muralFeedFadeIn {
+          0% { opacity: 0; transform: translateY(-10px); }
+          100% { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </div>
