@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FEEDBACK_TYPES, type FeedbackType } from "@/data/feedbackTypes";
-import { Coins, Send } from "lucide-react";
+import { useCultureStore } from "@/hooks/useCultureStore";
+import { Coins, Send, Heart } from "lucide-react";
 import type { Employee } from "@/data/types";
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
   onSubmit: (data: {
     toId: string; toName: string; toAvatar: string; toDepartment: string;
     type: FeedbackType; title: string; message: string; coins: number; visibility: "public" | "private";
+    linkedValueId: string; linkedValueTitle: string;
   }) => void;
 }
 
@@ -27,28 +29,35 @@ export function NewFeedbackDialog({ open, onOpenChange, employees, currentUserId
   const [message, setMessage] = useState("");
   const [coins, setCoins] = useState(5);
   const [visibility, setVisibility] = useState<"public" | "private">("public");
+  const [linkedValueId, setLinkedValueId] = useState("");
+
+  const { data: cultureData } = useCultureStore();
+  const values = cultureData.values;
 
   const otherEmployees = employees.filter((e) => e.id !== currentUserId && e.status === "active");
   const selectedEmployee = employees.find((e) => e.id === toId);
   const selectedType = FEEDBACK_TYPES.find((t) => t.value === type);
+  const selectedValue = values.find((v) => v.id === linkedValueId);
 
-  const canSubmit = toId && title.trim() && message.trim() && coins > 0;
+  const canSubmit = toId && title.trim() && message.trim() && coins > 0 && linkedValueId;
 
   function handleSubmit() {
-    if (!canSubmit || !selectedEmployee) return;
+    if (!canSubmit || !selectedEmployee || !selectedValue) return;
     onSubmit({
       toId: selectedEmployee.id,
       toName: selectedEmployee.name,
       toAvatar: selectedEmployee.avatar,
       toDepartment: selectedEmployee.department,
       type, title: title.trim(), message: message.trim(), coins, visibility,
+      linkedValueId: selectedValue.id,
+      linkedValueTitle: selectedValue.title,
     });
     resetForm();
     onOpenChange(false);
   }
 
   function resetForm() {
-    setToId(""); setType("reconhecimento"); setTitle(""); setMessage(""); setCoins(5); setVisibility("public");
+    setToId(""); setType("reconhecimento"); setTitle(""); setMessage(""); setCoins(5); setVisibility("public"); setLinkedValueId("");
   }
 
   return (
@@ -78,6 +87,32 @@ export function NewFeedbackDialog({ open, onOpenChange, employees, currentUserId
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          {/* Valor vinculado */}
+          <div className="space-y-1.5">
+            <Label className="flex items-center gap-1.5">
+              <Heart className="w-4 h-4 text-primary" /> Valor vinculado <span className="text-destructive">*</span>
+            </Label>
+            {values.length === 0 ? (
+              <p className="text-sm text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
+                Nenhum valor cadastrado. Cadastre valores na aba <strong>Cultura</strong> primeiro.
+              </p>
+            ) : (
+              <Select value={linkedValueId} onValueChange={setLinkedValueId}>
+                <SelectTrigger><SelectValue placeholder="Selecione um valor" /></SelectTrigger>
+                <SelectContent>
+                  {values.map((v) => (
+                    <SelectItem key={v.id} value={v.id}>
+                      <span className="flex items-center gap-2">
+                        {v.icon && <span>{v.icon}</span>}
+                        {v.title}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
           {/* Tipo */}
@@ -153,11 +188,18 @@ export function NewFeedbackDialog({ open, onOpenChange, employees, currentUserId
                   <span className="font-bold text-sm text-accent-foreground">+{coins}</span>
                 </div>
               </div>
-              {selectedType && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                  {selectedType.icon} {selectedType.label}
-                </span>
-              )}
+              <div className="flex items-center gap-2 flex-wrap">
+                {selectedType && (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    {selectedType.icon} {selectedType.label}
+                  </span>
+                )}
+                {selectedValue && (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent-foreground">
+                    <Heart className="w-3 h-3" /> {selectedValue.icon} {selectedValue.title}
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>
