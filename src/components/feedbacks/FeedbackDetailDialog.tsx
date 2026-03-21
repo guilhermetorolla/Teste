@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Coins, Calendar, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Coins, Calendar, Eye, EyeOff, ArrowRight, Heart } from "lucide-react";
 import { FEEDBACK_TYPES, type FeedbackEntry } from "@/data/feedbackTypes";
 
 interface Props {
@@ -43,10 +43,18 @@ export function FeedbackDetailDialog({ open, onOpenChange, feedback }: Props) {
             </div>
           </div>
 
-          {/* Coins */}
-          <div className="flex items-center gap-2 bg-accent/10 rounded-xl px-4 py-3">
-            <Coins className="w-5 h-5 text-accent" />
-            <span className="text-lg font-bold text-accent-foreground">+{feedback.coins} coins</span>
+          {/* Coins & Value */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2 bg-accent/10 rounded-xl px-4 py-3">
+              <Coins className="w-5 h-5 text-accent" />
+              <span className="text-lg font-bold text-accent-foreground">+{feedback.coins} coins</span>
+            </div>
+            {feedback.linkedValueTitle && (
+              <div className="flex items-center gap-2 bg-primary/10 rounded-xl px-4 py-3">
+                <Heart className="w-4 h-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">{feedback.linkedValueTitle}</span>
+              </div>
+            )}
           </div>
 
           {/* Message */}

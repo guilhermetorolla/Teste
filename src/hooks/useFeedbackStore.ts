@@ -27,7 +27,8 @@ const seedFeedbacks: FeedbackEntry[] = [
     toDepartment: "Recursos Humanos",
     type: "reconhecimento", title: "Integração exemplar",
     message: "Excelente trabalho na integração dos novos colaboradores! Todos se sentiram acolhidos desde o primeiro dia.",
-    coins: 15, visibility: "public", createdAt: "2025-03-15T10:30:00Z",
+    coins: 15, visibility: "public", linkedValueId: "", linkedValueTitle: "Colaboração",
+    createdAt: "2025-03-15T10:30:00Z",
   },
   {
     id: "fb-seed-2", fromId: "mock-3", fromName: "Fernanda Oliveira",
@@ -38,7 +39,8 @@ const seedFeedbacks: FeedbackEntry[] = [
     toDepartment: "Tecnologia",
     type: "destaque", title: "Design incrível",
     message: "O novo design do dashboard ficou incrível, parabéns pelo cuidado com os detalhes!",
-    coins: 10, visibility: "public", createdAt: "2025-03-14T14:20:00Z",
+    coins: 10, visibility: "public", linkedValueId: "", linkedValueTitle: "Inovação",
+    createdAt: "2025-03-14T14:20:00Z",
   },
   {
     id: "fb-seed-3", fromId: "mock-1", fromName: "Ana Beatriz Costa",
@@ -49,7 +51,8 @@ const seedFeedbacks: FeedbackEntry[] = [
     toDepartment: "Tecnologia",
     type: "superacao", title: "Entrega antecipada",
     message: "Entrega do projeto antes do prazo com qualidade excepcional. Referência para toda a equipe.",
-    coins: 20, visibility: "public", createdAt: "2025-03-16T09:00:00Z",
+    coins: 20, visibility: "public", linkedValueId: "", linkedValueTitle: "Excelência",
+    createdAt: "2025-03-16T09:00:00Z",
   },
   {
     id: "fb-seed-4", fromId: "mock-4", fromName: "Rafael Mendes",
@@ -60,7 +63,8 @@ const seedFeedbacks: FeedbackEntry[] = [
     toDepartment: "Financeiro",
     type: "agradecimento", title: "Suporte financeiro ágil",
     message: "Obrigado pela rapidez na análise do orçamento do novo projeto. Fez toda a diferença para o time.",
-    coins: 8, visibility: "public", createdAt: "2025-03-13T16:45:00Z",
+    coins: 8, visibility: "public", linkedValueId: "", linkedValueTitle: "Agilidade",
+    createdAt: "2025-03-13T16:45:00Z",
   },
 ];
 

@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { FEEDBACK_TYPES, type FeedbackEntry, type FeedbackType } from "@/data/feedbackTypes";
 import {
   Coins, MessageSquare, Send, Trophy, Users, Search, Filter,
-  Wallet, ArrowRight, Eye, EyeOff, Plus,
+  Wallet, ArrowRight, Eye, EyeOff, Plus, Heart,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -202,10 +202,15 @@ export default function FeedbacksPage() {
                       </div>
                     </div>
                     <div className="p-4 space-y-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         {typeInfo && (
                           <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-light text-primary">
                             {typeInfo.icon} {typeInfo.label}
+                          </span>
+                        )}
+                        {fb.linkedValueTitle && (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                            <Heart className="w-3 h-3" /> {fb.linkedValueTitle}
                           </span>
                         )}
                         <span className="flex items-center gap-0.5 text-xs text-muted-foreground ml-auto">

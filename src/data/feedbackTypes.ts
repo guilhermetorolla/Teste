@@ -26,6 +26,8 @@ export interface FeedbackEntry {
   message: string;
   coins: number;
   visibility: "public" | "private";
+  linkedValueId: string;
+  linkedValueTitle: string;
   createdAt: string;
 }
 
