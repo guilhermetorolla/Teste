@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Department } from "@/data/types";
 import { useEffect, useRef, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
 
 function hslToHex(hslStr: string): string {
   const parts = hslStr.split(/\s+/).map(parseFloat);
