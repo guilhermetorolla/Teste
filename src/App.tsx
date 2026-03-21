@@ -9,6 +9,7 @@ import DashboardPage from "./pages/DashboardPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import DepartmentsPage from "./pages/DepartmentsPage";
 import CulturePage from "./pages/CulturePage";
+import FeedbacksPage from "./pages/FeedbacksPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import PublicFormPage from "./pages/PublicFormPage";
 
@@ -36,8 +37,8 @@ const App = () => (
               <Route path="/colaboradores/:id" element={<PlaceholderPage title="Perfil" description="Perfil do colaborador" />} />
               <Route path="/departamentos" element={<DepartmentsPage />} />
               <Route path="/cultura" element={<CulturePage />} />
-              <Route path="/feedbacks" element={<PlaceholderPage title="Feedbacks" description="Histórico de reconhecimentos" />} />
-              <Route path="/feedbacks/novo" element={<PlaceholderPage title="Novo Feedback" description="Criar reconhecimento" />} />
+              <Route path="/feedbacks" element={<FeedbacksPage />} />
+              <Route path="/feedbacks/novo" element={<FeedbacksPage />} />
               <Route path="/aprovacoes" element={<PlaceholderPage title="Aprovações" description="Feedbacks pendentes" />} />
               <Route path="/ranking" element={<PlaceholderPage title="Ranking" description="Ranking de colaboradores" />} />
               <Route path="/mural" element={<PlaceholderPage title="Mural" description="Mural de reconhecimentos" />} />
