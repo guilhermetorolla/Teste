@@ -14,11 +14,15 @@ export interface Employee {
 export interface Department {
   id: string;
   name: string;
+  description?: string;
   leader: string;
   leaderId: string;
   employeeCount: number;
   totalPoints: number;
   color: string;
+  status: "active" | "structuring" | "inactive";
+  createdAt?: string;
+  notes?: string;
 }
 
 export interface CultureValue {
