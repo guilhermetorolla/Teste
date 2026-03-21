@@ -196,9 +196,12 @@ export default function MuralPage() {
             <div className="flex-1 overflow-y-auto p-4">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Últimos reconhecimentos</h3>
               <div className="space-y-3">
-                {filteredFeedbacks.slice(0, config.historyLimit).map((fb) => (
-                  <FeedItem key={fb.id} feedback={fb} isNew={fb.id === newFeedback?.id} />
-                ))}
+                {[...filteredFeedbacks]
+                  .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                  .slice(0, config.historyLimit)
+                  .map((fb, idx) => (
+                    <FeedItem key={fb.id} feedback={fb} isNew={fb.id === newFeedback?.id} index={idx} />
+                  ))}
               </div>
             </div>
           </div>
