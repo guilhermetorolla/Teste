@@ -137,6 +137,7 @@ export function DepartmentDetailDialog({ open, onOpenChange, department, employe
             <Edit className="w-3.5 h-3.5" />Editar departamento
           </Button>
         </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
