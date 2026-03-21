@@ -148,53 +148,68 @@ export default function DepartmentsPage() {
               return (
                 <div
                   key={dept.id}
-                  className="group bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-primary/20 transition-all cursor-pointer"
+                  className="group bg-card border border-border rounded-xl overflow-hidden hover:shadow-md hover:border-primary/20 transition-all cursor-pointer"
                   onClick={() => setDetailDept(dept)}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${dept.color} / 0.15)` }}>
-                        <div className="w-4 h-4 rounded-full" style={{ backgroundColor: `hsl(${dept.color})` }} />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm">{dept.name}</h3>
-                        <p className="text-xs text-muted-foreground">{dept.leader || "Sem líder"}</p>
-                      </div>
+                  {/* Cover Image */}
+                  {dept.coverImage ? (
+                    <div className="h-32 overflow-hidden">
+                      <img
+                        src={dept.coverImage}
+                        alt={dept.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDetailDept(dept); }}>
-                          <Eye className="w-4 h-4 mr-2" />Ver detalhes
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setEditingDept(dept); setAddDialogOpen(true); }}>
-                          <Edit className="w-4 h-4 mr-2" />Editar
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setLinkDept(dept); }}>
-                          <UserPlus className="w-4 h-4 mr-2" />Vincular colaboradores
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleArchive(dept); }} className="text-destructive">
-                          <Archive className="w-4 h-4 mr-2" />{dept.status === "inactive" ? "Reativar" : "Arquivar"}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-
-                  {dept.description && (
-                    <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{dept.description}</p>
+                  ) : (
+                    <div className="h-20" style={{ background: `linear-gradient(135deg, hsl(${dept.color} / 0.3), hsl(${dept.color} / 0.1))` }} />
                   )}
 
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
-                    <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{empCount} colaboradores</span>
-                    <span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5" />{dept.totalPoints} pts</span>
-                  </div>
+                  <div className="p-5">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${dept.color} / 0.15)` }}>
+                          <div className="w-4 h-4 rounded-full" style={{ backgroundColor: `hsl(${dept.color})` }} />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm">{dept.name}</h3>
+                          <p className="text-xs text-muted-foreground">{dept.leader || "Sem líder"}</p>
+                        </div>
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setDetailDept(dept); }}>
+                            <Eye className="w-4 h-4 mr-2" />Ver detalhes
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setEditingDept(dept); setAddDialogOpen(true); }}>
+                            <Edit className="w-4 h-4 mr-2" />Editar
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setLinkDept(dept); }}>
+                            <UserPlus className="w-4 h-4 mr-2" />Vincular colaboradores
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleArchive(dept); }} className="text-destructive">
+                            <Archive className="w-4 h-4 mr-2" />{dept.status === "inactive" ? "Reativar" : "Arquivar"}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
 
-                  <div className="pt-3 border-t border-border">
-                    <DepartmentStatusBadge status={dept.status} />
+                    {dept.description && (
+                      <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{dept.description}</p>
+                    )}
+
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
+                      <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{empCount} colaboradores</span>
+                      <span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5" />{dept.totalPoints} pts</span>
+                    </div>
+
+                    <div className="pt-3 border-t border-border">
+                      <DepartmentStatusBadge status={dept.status} />
+                    </div>
                   </div>
                 </div>
               );
