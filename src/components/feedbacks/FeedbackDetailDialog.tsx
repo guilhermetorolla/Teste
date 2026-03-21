@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Coins, Calendar, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Coins, Calendar, Eye, EyeOff, ArrowRight, Heart } from "lucide-react";
 import { FEEDBACK_TYPES, type FeedbackEntry } from "@/data/feedbackTypes";
 
 interface Props {
