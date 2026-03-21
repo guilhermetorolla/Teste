@@ -43,6 +43,9 @@ const App = () => (
               <Route path="/admin" element={<PlaceholderPage title="Administração" description="Configurações do sistema" />} />
             </Route>
 
+            {/* Rota pública — sem autenticação */}
+            <Route path="/formulario/:token" element={<PublicFormPage />} />
+
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </AuthProvider>
