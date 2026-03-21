@@ -83,15 +83,15 @@ export default function FeedbacksPage() {
     return Array.from(set).sort();
   }, [feedbacks]);
 
-  function handleSubmit(data: Parameters<typeof addFeedback>[0] extends infer T ? Omit<T, "fromId" | "fromName" | "fromAvatar" | "fromDepartment"> : never) {
+  async function handleSubmit(data: Parameters<typeof addFeedback>[0] extends infer T ? Omit<T, "fromId" | "fromName" | "fromAvatar" | "fromDepartment"> : never) {
     if (!user) return;
     const fromEmployee = employees.find((e) => e.id === user.id);
     const fromAvatar = user.avatarUrl || `https://api.dicebear.com/8.x/avataaars/svg?seed=${user.name}`;
     const fromDepartment = fromEmployee?.department ?? "Geral";
     const fullText = `${data.title} ${data.message}`;
 
-    // Run moderation
-    const moderationResult = analyzeContent(fullText);
+    // Run moderation (async — ready for AI agent swap)
+    const moderationResult = await analyzeContent(fullText);
 
     // Log moderation entry
     addModerationEntry({

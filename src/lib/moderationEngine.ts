@@ -1,6 +1,18 @@
 import type { ModerationResult, ViolationCategory, SeverityLevel } from "@/data/moderationTypes";
 
-// Pattern-based moderation — structured for future AI/API replacement
+// ─────────────────────────────────────────────────────────────
+// Moderation Strategy Interface
+// Swap implementations to move from local rules → AI agent
+// ─────────────────────────────────────────────────────────────
+
+export interface ModerationStrategy {
+  analyze(text: string): Promise<ModerationResult>;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Strategy 1: Local rule-based (current — no backend needed)
+// ─────────────────────────────────────────────────────────────
+
 interface ModerationRule {
   patterns: RegExp[];
   category: ViolationCategory;
@@ -75,81 +87,131 @@ const RULES: ModerationRule[] = [
   },
 ];
 
-/**
- * Analyzes text content for moderation.
- * Structured for future replacement with AI-based moderation API.
- */
-export function analyzeContent(text: string): ModerationResult {
-  const normalizedText = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+export class LocalRuleStrategy implements ModerationStrategy {
+  async analyze(text: string): Promise<ModerationResult> {
+    const normalizedText = text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
 
-  const detectedViolations: { category: ViolationCategory; severity: SeverityLevel; reason: string }[] = [];
+    const detectedViolations: { category: ViolationCategory; severity: SeverityLevel; reason: string }[] = [];
 
-  for (const rule of RULES) {
-    for (const pattern of rule.patterns) {
-      // Reset lastIndex for global regexes
-      pattern.lastIndex = 0;
-      if (pattern.test(normalizedText) || pattern.test(text)) {
-        detectedViolations.push({
-          category: rule.category,
-          severity: rule.severity,
-          reason: rule.reason,
-        });
-        break; // One match per rule is enough
+    for (const rule of RULES) {
+      for (const pattern of rule.patterns) {
+        pattern.lastIndex = 0;
+        if (pattern.test(normalizedText) || pattern.test(text)) {
+          detectedViolations.push({
+            category: rule.category,
+            severity: rule.severity,
+            reason: rule.reason,
+          });
+          break;
+        }
       }
     }
-  }
 
-  if (detectedViolations.length === 0) {
+    if (detectedViolations.length === 0) {
+      return {
+        status: "approved",
+        violations: [],
+        severity: "low",
+        reason: "Conteúdo analisado e aprovado automaticamente",
+        confidence: 0.95,
+      };
+    }
+
+    const uniqueViolations = [...new Set(detectedViolations.map((v) => v.category))];
+    const severityOrder: SeverityLevel[] = ["low", "medium", "high", "critical"];
+    const maxSeverity = detectedViolations.reduce(
+      (max, v) => (severityOrder.indexOf(v.severity) > severityOrder.indexOf(max) ? v.severity : max),
+      "low" as SeverityLevel
+    );
+
+    if (maxSeverity === "critical" || maxSeverity === "high") {
+      return {
+        status: "blocked",
+        violations: uniqueViolations,
+        severity: maxSeverity,
+        reason: detectedViolations[0].reason,
+        confidence: maxSeverity === "critical" ? 0.92 : 0.85,
+      };
+    }
+
     return {
-      status: "approved",
-      violations: [],
-      severity: "low",
-      reason: "Conteúdo analisado e aprovado automaticamente",
-      confidence: 0.95,
-    };
-  }
-
-  const uniqueViolations = [...new Set(detectedViolations.map((v) => v.category))];
-  const severityOrder: SeverityLevel[] = ["low", "medium", "high", "critical"];
-  const maxSeverity = detectedViolations.reduce(
-    (max, v) => (severityOrder.indexOf(v.severity) > severityOrder.indexOf(max) ? v.severity : max),
-    "low" as SeverityLevel
-  );
-
-  const hasCritical = maxSeverity === "critical";
-  const hasHigh = maxSeverity === "high";
-
-  if (hasCritical) {
-    return {
-      status: "blocked",
+      status: "review",
       violations: uniqueViolations,
-      severity: "critical",
+      severity: "medium",
       reason: detectedViolations[0].reason,
-      confidence: 0.92,
+      confidence: 0.7,
     };
   }
+}
 
-  if (hasHigh) {
-    return {
-      status: "blocked",
-      violations: uniqueViolations,
-      severity: "high",
-      reason: detectedViolations[0].reason,
-      confidence: 0.85,
-    };
+// ─────────────────────────────────────────────────────────────
+// Strategy 2: AI Agent (future — requires Lovable Cloud)
+// Uncomment and configure when backend is ready
+// ─────────────────────────────────────────────────────────────
+
+/*
+export class AIAgentStrategy implements ModerationStrategy {
+  private endpoint: string;
+
+  constructor(supabaseUrl: string) {
+    this.endpoint = `${supabaseUrl}/functions/v1/moderate-content`;
   }
 
-  // Medium severity → review
-  return {
-    status: "review",
-    violations: uniqueViolations,
-    severity: "medium",
-    reason: detectedViolations[0].reason,
-    confidence: 0.7,
-  };
+  async analyze(text: string): Promise<ModerationResult> {
+    const response = await fetch(this.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      },
+      body: JSON.stringify({ text }),
+    });
+
+    if (!response.ok) {
+      // Fallback to local rules if AI is unavailable
+      console.warn("AI moderation unavailable, falling back to local rules");
+      return new LocalRuleStrategy().analyze(text);
+    }
+
+    const data = await response.json();
+    return data as ModerationResult;
+  }
+}
+*/
+
+// ─────────────────────────────────────────────────────────────
+// Moderation Engine — singleton with swappable strategy
+// ─────────────────────────────────────────────────────────────
+
+class ModerationEngine {
+  private strategy: ModerationStrategy;
+
+  constructor(strategy?: ModerationStrategy) {
+    this.strategy = strategy ?? new LocalRuleStrategy();
+  }
+
+  setStrategy(strategy: ModerationStrategy) {
+    this.strategy = strategy;
+  }
+
+  analyze(text: string): Promise<ModerationResult> {
+    return this.strategy.analyze(text);
+  }
+}
+
+// Default instance — swap strategy when backend is ready:
+// moderationEngine.setStrategy(new AIAgentStrategy(supabaseUrl));
+export const moderationEngine = new ModerationEngine();
+
+/**
+ * Convenience function — keeps existing call sites working.
+ * Now async to support future AI strategy.
+ */
+export async function analyzeContent(text: string): Promise<ModerationResult> {
+  return moderationEngine.analyze(text);
 }
 
 /** User-facing moderation messages */
