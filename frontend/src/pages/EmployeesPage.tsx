@@ -6,8 +6,10 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { EmployeeCard } from "@/components/shared/EmployeeCard";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useDepartments } from "@/hooks/api/useDepartments";
+import { CreateEmployeeDialog } from "@/components/dialogs/CreateEmployeeDialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function EmployeesPage() {
   const { data: employees = [], isLoading } = useEmployees();
@@ -16,6 +18,7 @@ export default function EmployeesPage() {
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [openDialog, setOpenDialog] = useState(false);
 
   const filtered = employees.filter((e) => {
     const matchSearch =
@@ -31,7 +34,18 @@ export default function EmployeesPage() {
       <PageHeader
         title="Colaboradores"
         description={`${employees.length} colaboradores cadastrados`}
+        action={
+          <Button
+            onClick={() => setOpenDialog(true)}
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Cadastrar Colaborador
+          </Button>
+        }
       />
+
+      <CreateEmployeeDialog open={openDialog} onOpenChange={setOpenDialog} />
 
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">

@@ -46,3 +46,24 @@ export function useUpdateEmployeeStatus() {
     onSuccess: () => qc.invalidateQueries({ queryKey: employeeKeys.all }),
   });
 }
+
+export interface CreateEmployeeInput {
+  name: string;
+  email: string;
+  password: string;
+  avatarUrl?: string;
+  birthDate?: string;
+  departmentId?: string;
+}
+
+export function useCreateEmployee() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateEmployeeInput) =>
+      apiFetch("/users", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: employeeKeys.all }),
+  });
+}
