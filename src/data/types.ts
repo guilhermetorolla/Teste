@@ -23,6 +23,7 @@ export interface Department {
   status: "active" | "structuring" | "inactive";
   createdAt?: string;
   notes?: string;
+  coverImage?: string;
 }
 
 export interface CultureValue {
