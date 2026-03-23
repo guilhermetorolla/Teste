@@ -128,6 +128,159 @@ async function main() {
   }
   console.log(`✅ ${approvedFeedbacks.length} transações de pontos criadas`);
 
+  // ── Permissões base (RBAC) ───────────────────────────────────────────────
+  const permissionDefs = [
+    { module: "feedbacks", action: "create", description: "Criar feedbacks" },
+    { module: "feedbacks", action: "view", description: "Visualizar feedbacks" },
+    { module: "feedbacks", action: "approve", description: "Aprovar feedbacks" },
+    { module: "feedbacks", action: "reject", description: "Rejeitar feedbacks" },
+    { module: "departments", action: "view", description: "Visualizar departamentos" },
+    { module: "departments", action: "manage", description: "Gerenciar departamentos" },
+    { module: "users", action: "view", description: "Visualizar colaboradores" },
+    { module: "users", action: "manage", description: "Gerenciar colaboradores" },
+    { module: "culture", action: "view", description: "Visualizar valores culturais" },
+    { module: "culture", action: "manage", description: "Gerenciar valores culturais" },
+    { module: "mural", action: "view", description: "Visualizar mural" },
+    { module: "mural", action: "manage", description: "Gerenciar mural" },
+    { module: "prizes", action: "view", description: "Visualizar prêmios" },
+    { module: "prizes", action: "manage", description: "Gerenciar prêmios" },
+    { module: "prizes", action: "redeem", description: "Resgatar prêmios" },
+    { module: "ranking", action: "view", description: "Visualizar ranking" },
+    { module: "dashboard", action: "view", description: "Visualizar dashboard" },
+    { module: "permissions", action: "manage", description: "Gerenciar permissões" },
+    { module: "automation", action: "manage", description: "Gerenciar automações" },
+    { module: "notifications", action: "view", description: "Visualizar notificações" },
+  ];
+
+  const permissions = [];
+  for (const p of permissionDefs) {
+    const perm = await prisma.permission.upsert({
+      where: { module_action: { module: p.module, action: p.action } },
+      update: {},
+      create: p,
+    });
+    permissions.push(perm);
+  }
+  console.log(`✅ ${permissions.length} permissões criadas`);
+
+  // ── Atribuir permissões aos roles ────────────────────────────────────────
+  const rolePermissions: Record<string, string[]> = {
+    ADMIN: permissionDefs.map((p) => `${p.module}.${p.action}`),
+    MANAGER: [
+      "feedbacks.create", "feedbacks.view", "feedbacks.approve", "feedbacks.reject",
+      "departments.view", "departments.manage",
+      "users.view", "users.manage",
+      "culture.view", "culture.manage",
+      "mural.view", "mural.manage",
+      "prizes.view", "prizes.manage", "prizes.redeem",
+      "ranking.view", "dashboard.view",
+      "notifications.view",
+    ],
+    LEADER: [
+      "feedbacks.create", "feedbacks.view", "feedbacks.approve", "feedbacks.reject",
+      "departments.view",
+      "users.view",
+      "culture.view",
+      "mural.view",
+      "prizes.view", "prizes.redeem",
+      "ranking.view", "dashboard.view",
+      "notifications.view",
+    ],
+    EMPLOYEE: [
+      "feedbacks.create", "feedbacks.view",
+      "departments.view",
+      "users.view",
+      "culture.view",
+      "mural.view",
+      "prizes.view", "prizes.redeem",
+      "ranking.view", "dashboard.view",
+      "notifications.view",
+    ],
+  };
+
+  let rpCount = 0;
+  for (const [role, permKeys] of Object.entries(rolePermissions)) {
+    for (const key of permKeys) {
+      const [mod, act] = key.split(".");
+      const perm = permissions.find((p) => p.module === mod && p.action === act);
+      if (perm) {
+        await prisma.rolePermission.upsert({
+          where: { role_permissionId: { role: role as any, permissionId: perm.id } },
+          update: {},
+          create: { role: role as any, permissionId: perm.id },
+        });
+        rpCount++;
+      }
+    }
+  }
+  console.log(`✅ ${rpCount} atribuições role-permissão criadas`);
+
+  // ── Eventos do Mural ─────────────────────────────────────────────────────
+  const muralEvents = await Promise.all([
+    prisma.muralEvent.upsert({
+      where: { id: "me1" },
+      update: {},
+      create: {
+        id: "me1", type: "FEEDBACK_APPROVED", feedbackId: "f1",
+        title: "Reconhecimento aprovado!",
+        message: "Carlos foi reconhecido por Colaboração pela equipe.",
+        authorName: "Juliana Mendes", recipientName: "Carlos Eduardo Silva",
+        highlight: true, active: true,
+      },
+    }),
+    prisma.muralEvent.upsert({
+      where: { id: "me2" },
+      update: {},
+      create: {
+        id: "me2", type: "ANNOUNCEMENT",
+        title: "Bem-vindos ao Reconhece!",
+        message: "A plataforma de reconhecimento da empresa está no ar. Vamos valorizar quem faz a diferença!",
+        highlight: false, active: true,
+      },
+    }),
+    prisma.muralEvent.upsert({
+      where: { id: "me3" },
+      update: {},
+      create: {
+        id: "me3", type: "FEEDBACK_APPROVED", feedbackId: "f2",
+        title: "Inovação reconhecida!",
+        message: "Mariana trouxe uma abordagem completamente nova para o redesign do dashboard.",
+        authorName: "Lucas Almeida", recipientName: "Mariana Oliveira",
+        highlight: false, active: true,
+      },
+    }),
+  ]);
+  console.log(`✅ ${muralEvents.length} eventos do mural criados`);
+
+  // ── Prêmios ──────────────────────────────────────────────────────────────
+  const prizes = await Promise.all([
+    prisma.prize.upsert({ where: { id: "pr1" }, update: {}, create: { id: "pr1", name: "Day Off", description: "Um dia de folga para recarregar as energias", cost: 200, stock: 5, active: true } }),
+    prisma.prize.upsert({ where: { id: "pr2" }, update: {}, create: { id: "pr2", name: "Vale Presente R$50", description: "Vale presente para usar como quiser", cost: 100, stock: 10, active: true } }),
+    prisma.prize.upsert({ where: { id: "pr3" }, update: {}, create: { id: "pr3", name: "Almoço com a Diretoria", description: "Almoço especial com os diretores da empresa", cost: 300, stock: 3, active: true } }),
+    prisma.prize.upsert({ where: { id: "pr4" }, update: {}, create: { id: "pr4", name: "Curso Online", description: "Acesso a um curso online de sua escolha", cost: 150, stock: 8, active: true } }),
+  ]);
+  console.log(`✅ ${prizes.length} prêmios criados`);
+
+  // ── Configurações de Automação (preparação) ──────────────────────────────────
+  const autoConfigs = await Promise.all([
+    prisma.automationConfig.upsert({
+      where: { eventType: "FEEDBACK_APPROVED" },
+      update: {},
+      create: { eventType: "FEEDBACK_APPROVED", endpoint: null, method: "POST", active: false },
+    }),
+    prisma.automationConfig.upsert({
+      where: { eventType: "MURAL_DISPLAY" },
+      update: {},
+      create: { eventType: "MURAL_DISPLAY", endpoint: null, method: "POST", active: false },
+    }),
+    prisma.automationConfig.upsert({
+      where: { eventType: "PRIZE_REDEEMED" },
+      update: {},
+      create: { eventType: "PRIZE_REDEEMED", endpoint: null, method: "POST", active: false },
+    }),
+  ]);
+  console.log(`✅ ${autoConfigs.length} configurações de automação criadas`);
+
   console.log(`
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ✅ Seed concluído com sucesso!
@@ -139,6 +292,18 @@ Credenciais de acesso:
   Colaborador: ana.costa@...        / senha123
   Colaborador: carlos.silva@...     / senha123
   (demais colaboradores também usam senha123)
+
+Módulos seedados:
+  - ${depts.length} departamentos
+  - ${values.length} valores culturais
+  - ${users.length} usuários
+  - ${feedbacks.length} feedbacks
+  - ${approvedFeedbacks.length} transações de pontos
+  - ${permissions.length} permissões
+  - ${rpCount} atribuições role-permissão
+  - ${muralEvents.length} eventos do mural
+  - ${prizes.length} prêmios
+  - ${autoConfigs.length} configurações de automação
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   `);
 }

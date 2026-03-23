@@ -1,6 +1,6 @@
 // src/domain/entities/User.ts
 
-export type UserRole = "EMPLOYEE" | "LEADER" | "ADMIN";
+export type UserRole = "EMPLOYEE" | "LEADER" | "MANAGER" | "ADMIN";
 
 export interface User {
   id: string;
