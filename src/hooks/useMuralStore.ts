@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch, USE_MOCK } from "@/lib/api";
 import type { FeedbackEntry } from "@/data/feedbackTypes";
 import type { AutomationEvent, MuralConfig } from "@/data/muralTypes";
 import { DEFAULT_MURAL_CONFIG } from "@/data/muralTypes";
 
 const CONFIG_KEY = "reconhece:mural-config";
-const EVENTS_KEY = "reconhece:mural-events";
-const SEEN_KEY = "reconhece:mural-seen";
 
 function loadConfig(): MuralConfig {
   try {
@@ -14,46 +14,40 @@ function loadConfig(): MuralConfig {
   } catch { return DEFAULT_MURAL_CONFIG; }
 }
 
-function loadEvents(): AutomationEvent[] {
-  try {
-    const raw = localStorage.getItem(EVENTS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch { return []; }
-}
-
-function loadSeen(): Set<string> {
-  try {
-    const raw = localStorage.getItem(SEEN_KEY);
-    return raw ? new Set(JSON.parse(raw)) : new Set();
-  } catch { return new Set(); }
-}
-
 /**
- * Hook for the Mural page.
- * Polls localStorage for new approved feedbacks (simulates real-time).
- * Ready for future replacement with websocket/SSE/polling API.
+ * Mural store — uses API for mural events, localStorage for config.
+ * When API is available, fetches mural events from backend.
+ * Falls back to feedbacks array when in mock mode.
  */
 export function useMuralStore(feedbacks: FeedbackEntry[]) {
   const [config, setConfig] = useState<MuralConfig>(loadConfig);
-  const [automationEvents, setAutomationEvents] = useState<AutomationEvent[]>(loadEvents);
-  const [seenIds, setSeenIds] = useState<Set<string>>(loadSeen);
+  const [automationEvents, setAutomationEvents] = useState<AutomationEvent[]>([]);
+  const [seenIds, setSeenIds] = useState<Set<string>>(new Set());
   const [newFeedback, setNewFeedback] = useState<FeedbackEntry | null>(null);
   const prevCountRef = useRef(feedbacks.length);
+
+  // Try to fetch mural events from API (non-blocking)
+  const { data: muralEvents } = useQuery({
+    queryKey: ["mural", "active"],
+    queryFn: async () => {
+      if (USE_MOCK) return null;
+      try {
+        return await apiFetch<any[]>("/mural/active");
+      } catch {
+        return null;
+      }
+    },
+    retry: false,
+    staleTime: 30_000,
+    enabled: !USE_MOCK,
+  });
 
   // Persist config
   useEffect(() => {
     localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
   }, [config]);
 
-  useEffect(() => {
-    localStorage.setItem(EVENTS_KEY, JSON.stringify(automationEvents));
-  }, [automationEvents]);
-
-  useEffect(() => {
-    localStorage.setItem(SEEN_KEY, JSON.stringify([...seenIds]));
-  }, [seenIds]);
-
-  // Detect new feedbacks (polling simulation)
+  // Detect new feedbacks
   useEffect(() => {
     if (feedbacks.length > prevCountRef.current) {
       const latest = feedbacks[0];
@@ -61,7 +55,6 @@ export function useMuralStore(feedbacks: FeedbackEntry[]) {
         setNewFeedback(latest);
         setSeenIds((prev) => new Set([...prev, latest.id]));
 
-        // Create automation event
         if (config.enableAutomation) {
           const event: AutomationEvent = {
             id: `auto-${Date.now()}`,
@@ -72,16 +65,19 @@ export function useMuralStore(feedbacks: FeedbackEntry[]) {
             department: latest.toDepartment,
             coins: latest.coins,
             timestamp: new Date().toISOString(),
-            dispatched: true, // In mock, always dispatched
+            dispatched: true,
           };
           setAutomationEvents((prev) => [event, ...prev.slice(0, 49)]);
 
-          // Future: dispatch to webhook/API here
-          // await fetch(config.webhookUrl, { method: 'POST', body: JSON.stringify(event) });
-          console.log("[Mural] Automation event dispatched:", event);
+          // In API mode, dispatch to backend
+          if (!USE_MOCK) {
+            apiFetch("/automation/dispatch", {
+              method: "POST",
+              body: JSON.stringify(event),
+            }).catch(() => { /* silent */ });
+          }
         }
 
-        // Clear highlight after duration
         setTimeout(() => {
           setNewFeedback(null);
         }, config.highlightDuration * 1000);
@@ -91,11 +87,14 @@ export function useMuralStore(feedbacks: FeedbackEntry[]) {
   }, [feedbacks.length]);
 
   // Filtered feedbacks by department
-  const filteredFeedbacks = config.departmentFilter === "all"
-    ? feedbacks
-    : feedbacks.filter(
-        (f) => f.toDepartment === config.departmentFilter || f.fromDepartment === config.departmentFilter
-      );
+  const filteredFeedbacks = useMemo(() => {
+    const list = config.departmentFilter === "all"
+      ? feedbacks
+      : feedbacks.filter(
+          (f) => f.toDepartment === config.departmentFilter || f.fromDepartment === config.departmentFilter
+        );
+    return list.slice(0, config.historyLimit);
+  }, [feedbacks, config.departmentFilter, config.historyLimit]);
 
   const updateConfig = useCallback((partial: Partial<MuralConfig>) => {
     setConfig((prev) => ({ ...prev, ...partial }));
@@ -108,7 +107,7 @@ export function useMuralStore(feedbacks: FeedbackEntry[]) {
   return {
     config,
     updateConfig,
-    filteredFeedbacks: filteredFeedbacks.slice(0, config.historyLimit),
+    filteredFeedbacks,
     newFeedback,
     dismissHighlight,
     automationEvents,

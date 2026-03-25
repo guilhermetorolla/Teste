@@ -1,21 +1,9 @@
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useMemo } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiFetch, USE_MOCK } from "@/lib/api";
 import type { FeedbackEntry, WalletEntry } from "@/data/feedbackTypes";
 
-const FEEDBACKS_KEY = "reconhece:feedbacks";
-const WALLET_KEY = "reconhece:wallet";
-
-function load<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function save<T>(key: string, data: T) {
-  localStorage.setItem(key, JSON.stringify(data));
-}
+// ── Mock seed data (used when API is unavailable) ──────────────────────────
 
 const seedFeedbacks: FeedbackEntry[] = [
   {
@@ -26,7 +14,7 @@ const seedFeedbacks: FeedbackEntry[] = [
     toAvatar: "https://api.dicebear.com/8.x/avataaars/svg?seed=AnaBeatriz",
     toDepartment: "Recursos Humanos",
     type: "reconhecimento", title: "Integração exemplar",
-    message: "Excelente trabalho na integração dos novos colaboradores! Todos se sentiram acolhidos desde o primeiro dia.",
+    message: "Excelente trabalho na integração dos novos colaboradores!",
     coins: 15, visibility: "public", linkedValueId: "", linkedValueTitle: "Colaboração",
     createdAt: "2025-03-15T10:30:00Z",
   },
@@ -38,7 +26,7 @@ const seedFeedbacks: FeedbackEntry[] = [
     toAvatar: "https://api.dicebear.com/8.x/avataaars/svg?seed=RafaelMendes",
     toDepartment: "Tecnologia",
     type: "destaque", title: "Design incrível",
-    message: "O novo design do dashboard ficou incrível, parabéns pelo cuidado com os detalhes!",
+    message: "O novo design do dashboard ficou incrível, parabéns!",
     coins: 10, visibility: "public", linkedValueId: "", linkedValueTitle: "Inovação",
     createdAt: "2025-03-14T14:20:00Z",
   },
@@ -50,7 +38,7 @@ const seedFeedbacks: FeedbackEntry[] = [
     toAvatar: "https://api.dicebear.com/8.x/avataaars/svg?seed=CarlosEduardo",
     toDepartment: "Tecnologia",
     type: "superacao", title: "Entrega antecipada",
-    message: "Entrega do projeto antes do prazo com qualidade excepcional. Referência para toda a equipe.",
+    message: "Entrega do projeto antes do prazo com qualidade excepcional.",
     coins: 20, visibility: "public", linkedValueId: "", linkedValueTitle: "Excelência",
     createdAt: "2025-03-16T09:00:00Z",
   },
@@ -62,7 +50,7 @@ const seedFeedbacks: FeedbackEntry[] = [
     toAvatar: "https://api.dicebear.com/8.x/avataaars/svg?seed=FernandaOliveira",
     toDepartment: "Financeiro",
     type: "agradecimento", title: "Suporte financeiro ágil",
-    message: "Obrigado pela rapidez na análise do orçamento do novo projeto. Fez toda a diferença para o time.",
+    message: "Obrigado pela rapidez na análise do orçamento do novo projeto.",
     coins: 8, visibility: "public", linkedValueId: "", linkedValueTitle: "Agilidade",
     createdAt: "2025-03-13T16:45:00Z",
   },
@@ -73,30 +61,131 @@ const seedWallet: WalletEntry[] = seedFeedbacks.flatMap((fb) => [
   { id: `w-s-${fb.id}`, userId: fb.fromId, feedbackId: fb.id, coins: fb.coins, type: "sent" as const, toName: fb.toName, createdAt: fb.createdAt },
 ]);
 
+// ── Query keys ─────────────────────────────────────────────────────────────
+
+const feedbackKeys = {
+  all: ["feedbacks"] as const,
+  list: () => [...feedbackKeys.all, "list"] as const,
+  wallet: () => ["wallet"] as const,
+};
+
+// ── Hook ────────────────────────────────────────────────────────────────────
+
 export function useFeedbackStore() {
-  const [feedbacks, setFeedbacks] = useState<FeedbackEntry[]>(() => load(FEEDBACKS_KEY, seedFeedbacks));
-  const [wallet, setWallet] = useState<WalletEntry[]>(() => load(WALLET_KEY, seedWallet));
+  const queryClient = useQueryClient();
 
-  useEffect(() => save(FEEDBACKS_KEY, feedbacks), [feedbacks]);
-  useEffect(() => save(WALLET_KEY, wallet), [wallet]);
+  // Fetch feedbacks from API with mock fallback
+  const { data: feedbacks = [] } = useQuery({
+    queryKey: feedbackKeys.list(),
+    queryFn: async (): Promise<FeedbackEntry[]> => {
+      if (USE_MOCK) return seedFeedbacks;
+      try {
+        const result = await apiFetch<any[]>("/feedbacks?limit=200");
+        // Map API response to FeedbackEntry shape
+        return result.map((f: any) => ({
+          id: f.id,
+          fromId: f.fromUserId ?? f.fromId,
+          fromName: f.fromUser?.name ?? f.fromName ?? "",
+          fromAvatar: f.fromUser?.avatarUrl ?? f.fromAvatar ?? `https://api.dicebear.com/8.x/avataaars/svg?seed=${f.fromUser?.name ?? "user"}`,
+          fromDepartment: f.fromUser?.department?.name ?? f.fromDepartment ?? "Geral",
+          toId: f.toUserId ?? f.toId,
+          toName: f.toUser?.name ?? f.toName ?? "",
+          toAvatar: f.toUser?.avatarUrl ?? f.toAvatar ?? `https://api.dicebear.com/8.x/avataaars/svg?seed=${f.toUser?.name ?? "user"}`,
+          toDepartment: f.toUser?.department?.name ?? f.toDepartment ?? "Geral",
+          type: f.type?.toLowerCase() ?? "reconhecimento",
+          title: f.title ?? "",
+          message: f.message ?? "",
+          coins: f.coins ?? f.points ?? 0,
+          visibility: f.visibility ?? "public",
+          linkedValueId: f.cultureValueId ?? f.linkedValueId ?? "",
+          linkedValueTitle: f.cultureValue?.name ?? f.linkedValueTitle ?? "",
+          createdAt: f.createdAt,
+        }));
+      } catch {
+        return seedFeedbacks;
+      }
+    },
+    retry: false,
+    staleTime: 30_000,
+  });
 
-  const addFeedback = useCallback((fb: Omit<FeedbackEntry, "id" | "createdAt">) => {
-    const id = `fb-${Date.now()}`;
-    const createdAt = new Date().toISOString();
-    const entry: FeedbackEntry = { ...fb, id, createdAt };
-    setFeedbacks((prev) => [entry, ...prev]);
-    setWallet((prev) => [
-      { id: `w-r-${id}`, userId: fb.toId, feedbackId: id, coins: fb.coins, type: "received", fromName: fb.fromName, createdAt },
-      { id: `w-s-${id}`, userId: fb.fromId, feedbackId: id, coins: fb.coins, type: "sent", toName: fb.toName, createdAt },
-      ...prev,
-    ]);
-    return entry;
-  }, []);
+  // Fetch wallet from API with mock fallback
+  const { data: wallet = [] } = useQuery({
+    queryKey: feedbackKeys.wallet(),
+    queryFn: async (): Promise<WalletEntry[]> => {
+      if (USE_MOCK) return seedWallet;
+      try {
+        const history = await apiFetch<any[]>("/wallet/history");
+        return history.map((t: any) => ({
+          id: t.id,
+          userId: t.userId,
+          feedbackId: t.feedbackId ?? "",
+          coins: Math.abs(t.points ?? t.coins ?? 0),
+          type: t.type === "CREDIT" ? "received" as const : "sent" as const,
+          fromName: t.fromName ?? "",
+          toName: t.toName ?? "",
+          createdAt: t.createdAt,
+        }));
+      } catch {
+        return seedWallet;
+      }
+    },
+    retry: false,
+    staleTime: 30_000,
+  });
 
-  const deleteFeedback = useCallback((id: string) => {
-    setFeedbacks((prev) => prev.filter((f) => f.id !== id));
-    setWallet((prev) => prev.filter((w) => w.feedbackId !== id));
-  }, []);
+  // Add feedback mutation
+  const addMutation = useMutation({
+    mutationFn: async (fb: Omit<FeedbackEntry, "id" | "createdAt">) => {
+      if (USE_MOCK) {
+        return { ...fb, id: `fb-${Date.now()}`, createdAt: new Date().toISOString() } as FeedbackEntry;
+      }
+      return apiFetch<FeedbackEntry>("/feedbacks", {
+        method: "POST",
+        body: JSON.stringify({
+          toUserId: fb.toId,
+          message: fb.message,
+          title: fb.title,
+          coins: fb.coins,
+          cultureValueId: fb.linkedValueId || undefined,
+          type: fb.type?.toUpperCase(),
+          visibility: fb.visibility,
+        }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.wallet() });
+    },
+  });
+
+  // Delete feedback mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      if (USE_MOCK) return;
+      return apiFetch(`/feedbacks/${id}`, { method: "DELETE" });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.wallet() });
+    },
+  });
+
+  const addFeedback = useCallback(
+    (fb: Omit<FeedbackEntry, "id" | "createdAt">) => {
+      addMutation.mutate(fb);
+      // Return a temporary entry for immediate UI feedback
+      return { ...fb, id: `fb-${Date.now()}`, createdAt: new Date().toISOString() } as FeedbackEntry;
+    },
+    [addMutation]
+  );
+
+  const deleteFeedback = useCallback(
+    (id: string) => {
+      deleteMutation.mutate(id);
+    },
+    [deleteMutation]
+  );
 
   const getWalletForUser = useCallback(
     (userId: string) => {
