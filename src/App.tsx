@@ -1,24 +1,60 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
-const queryClient = new QueryClient();
+import DashboardPage from "./pages/DashboardPage";
+import EmployeesPage from "./pages/EmployeesPage";
+import DepartmentsPage from "./pages/DepartmentsPage";
+import CulturePage from "./pages/CulturePage";
+import FeedbacksPage from "./pages/FeedbacksPage";
+import ApprovalsPage from "./pages/ApprovalsPage";
+import RankingPage from "./pages/RankingPage";
+import MuralPage from "./pages/MuralPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import PublicFormPage from "./pages/PublicFormPage";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
-      <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/colaboradores" element={<EmployeesPage />} />
+              <Route path="/colaboradores/:id" element={<PlaceholderPage title="Perfil" description="Perfil do colaborador" />} />
+              <Route path="/departamentos" element={<DepartmentsPage />} />
+              <Route path="/cultura" element={<CulturePage />} />
+              <Route path="/feedbacks" element={<FeedbacksPage />} />
+              <Route path="/feedbacks/novo" element={<FeedbacksPage />} />
+              <Route path="/aprovacoes" element={<ApprovalsPage />} />
+              <Route path="/ranking" element={<RankingPage />} />
+              <Route path="/mural" element={<MuralPage />} />
+              <Route path="/lider" element={<PlaceholderPage title="Painel do Líder" description="Gestão da equipe" />} />
+              <Route path="/admin" element={<PlaceholderPage title="Administração" description="Configurações do sistema" />} />
+            </Route>
+
+            {/* Rota pública — sem autenticação */}
+            <Route path="/formulario/:token" element={<PublicFormPage />} />
+
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
