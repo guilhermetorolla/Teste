@@ -413,7 +413,7 @@ function CelebrationOverlay() {
             ))}
           </div>
           {/* Audio waveform - left side, close to mascot */}
-          <div className="absolute top-8 -left-16 flex items-center gap-[2px] h-12" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+          <div className="absolute top-8 -left-4 flex items-center gap-[2px] h-12" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
             {[0.4, 0.7, 0.3, 1, 0.5, 0.85, 0.35, 0.9, 0.45, 0.6, 0.25, 0.75, 0.5, 0.65, 0.3].map((h, i) => (
               <div key={i} className="w-[3px] rounded-full bg-sky-400" style={{
                 height: `${h * 100}%`,
