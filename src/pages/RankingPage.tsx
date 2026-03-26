@@ -90,6 +90,9 @@ export default function RankingPage() {
     return Array.from(set).filter((d) => d !== "—").sort();
   }, [ranking]);
 
+  // Track ranking changes and notify
+  useRankingTracker(ranking);
+
   const top3 = ranking.slice(0, 3);
   const totalCoins = ranking.reduce((s, u) => s + u.coins, 0);
 
