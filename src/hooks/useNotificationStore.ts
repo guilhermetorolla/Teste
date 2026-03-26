@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from "react";
 
 export interface Notification {
   id: string;
-  type: "feedback_received" | "feedback_approved" | "feedback_rejected" | "prize_redeemed" | "system";
+  type: "feedback_received" | "feedback_approved" | "feedback_rejected" | "prize_redeemed" | "ranking_up" | "ranking_down" | "system";
   title: string;
   message: string;
   read: boolean;
