@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import {
   LayoutDashboard, Users, Building2, Heart, MessageSquare,
-  CheckCircle, Trophy, Tv, Save, RotateCcw,
+  CheckCircle, Trophy, Tv, Save, RotateCcw, Gift,
 } from "lucide-react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -125,6 +125,20 @@ const DEFAULT_MODULES: ModuleConfig[] = [
       publicAccess: false,
     },
   },
+  {
+    key: "prizeStore",
+    label: "Loja de Prêmios",
+    icon: Gift,
+    enabled: true,
+    settings: {
+      allowRedemption: true,
+      showPriceInCoins: true,
+      requireApproval: true,
+      maxRedemptionsPerMonth: 5,
+      showCategories: true,
+      enableNotifications: true,
+    },
+  },
 ];
 
 function loadModules(): ModuleConfig[] {
@@ -184,6 +198,12 @@ const SETTING_LABELS: Record<string, string> = {
   showAnimation: "Animações",
   maxItems: "Máximo de itens",
   publicAccess: "Acesso público",
+  allowRedemption: "Permitir resgates",
+  showPriceInCoins: "Exibir preço em moedas",
+  requireApproval: "Requer aprovação de resgate",
+  maxRedemptionsPerMonth: "Resgates máx. por mês",
+  showCategories: "Exibir categorias",
+  enableNotifications: "Notificar resgates",
 };
 
 function SettingField({
