@@ -39,7 +39,7 @@ export function NewFeedbackDialog({ open, onOpenChange, employees, currentUserId
   const selectedType = FEEDBACK_TYPES.find((t) => t.value === type);
   const selectedValue = values.find((v) => v.id === linkedValueId);
 
-  const canSubmit = toId && title.trim() && message.trim() && coins > 0 && linkedValueId;
+  const canSubmit = toId && title.trim() && message.trim() && coins > 0;
 
   function handleSubmit() {
     if (!canSubmit || !selectedEmployee || !selectedValue) return;
