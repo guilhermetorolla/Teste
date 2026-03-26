@@ -21,6 +21,7 @@ export default function MuralPage() {
   const navigate = useNavigate();
   const { feedbacks } = useFeedbackStore();
   const { config, updateConfig, filteredFeedbacks, newFeedback, automationEvents } = useMuralStore(feedbacks);
+  const { config: audioConfig, playRandomRecognition } = useAudioStore();
 
   const [configOpen, setConfigOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
