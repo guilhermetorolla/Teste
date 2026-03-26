@@ -108,8 +108,8 @@ export default function MuralPage() {
         {/* Floating orbs */}
         {[...Array(5)].map((_, i) => (
           <div key={i} className="absolute rounded-full blur-3xl" style={{
-            width: `${150 + i * 80}px`,
-            height: `${150 + i * 80}px`,
+            width: `${10 + i * 5}vw`,
+            height: `${10 + i * 5}vw`,
             left: `${10 + i * 20}%`,
             top: `${15 + (i % 3) * 25}%`,
             background: i % 2 === 0 ? 'hsla(var(--primary), 0.06)' : 'hsla(var(--accent), 0.05)',
