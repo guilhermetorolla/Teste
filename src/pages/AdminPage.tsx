@@ -290,6 +290,10 @@ export default function AdminPage() {
 
         </TabsContent>
 
+        <TabsContent value="assignments">
+          <ProfileAssignment />
+        </TabsContent>
+
         <TabsContent value="modules">
           <ModuleSettings />
         </TabsContent>
