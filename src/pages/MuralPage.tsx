@@ -487,9 +487,9 @@ function CelebrationOverlay() {
           40% { opacity: 0.6; transform: scale(1.2) translateY(-4px); }
           100% { opacity: 0; transform: scale(1.8) translateY(-10px); }
         }
-        @keyframes audioPulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.12); }
+        @keyframes waveBar {
+          0% { transform: scaleY(1); }
+          100% { transform: scaleY(0.3); }
         }
       `}</style>
     </div>
