@@ -90,7 +90,7 @@ export default function MuralPage() {
 
   return (
     <AppLayout hideTopbar>
-    <div className="min-h-[calc(100vh-4rem)] relative overflow-hidden mural-root">
+    <div className="min-h-screen relative overflow-hidden mural-root">
       {/* Animated mesh background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,40%,8%)] via-[hsl(222,35%,12%)] to-[hsl(230,30%,6%)]" />
@@ -108,8 +108,8 @@ export default function MuralPage() {
         {/* Floating orbs */}
         {[...Array(5)].map((_, i) => (
           <div key={i} className="absolute rounded-full blur-3xl" style={{
-            width: `${150 + i * 80}px`,
-            height: `${150 + i * 80}px`,
+            width: `${10 + i * 5}vw`,
+            height: `${10 + i * 5}vw`,
             left: `${10 + i * 20}%`,
             top: `${15 + (i % 3) * 25}%`,
             background: i % 2 === 0 ? 'hsla(var(--primary), 0.06)' : 'hsla(var(--accent), 0.05)',
@@ -339,7 +339,7 @@ function CelebrationOverlay() {
   return (
     <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
       <div className="absolute inset-0 bg-primary/15" style={{ animation: "muralFlash 1s ease-out forwards" }} />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full"
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50vw] h-[50vw] max-w-[800px] max-h-[800px] rounded-full"
         style={{
           background: "radial-gradient(circle, hsla(var(--accent), 0.25), hsla(var(--primary), 0.1) 40%, transparent 70%)",
           animation: "muralBurst 1.5s ease-out forwards",
@@ -360,7 +360,7 @@ function CelebrationOverlay() {
       ))}
 
       {/* Mascot flying in */}
-      <div className="absolute bottom-6 right-6 z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
+      <div className="absolute bottom-[2vh] right-[2vw] z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
         <div className="relative" style={{ animation: "mascotHover 2s 2s ease-in-out infinite" }}>
           {/* Wing flap wrapper */}
           <div style={{ animation: "mascotWingFlap 0.3s ease-in-out 8" }}>
