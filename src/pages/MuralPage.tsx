@@ -364,7 +364,7 @@ function CelebrationOverlay() {
         <div className="relative" style={{ animation: "mascotHover 2s 2s ease-in-out infinite" }}>
           {/* Wing flap wrapper */}
           <div style={{ animation: "mascotWingFlap 0.3s ease-in-out 8" }}>
-            <img src={mascotImg} alt="Mascote" className="w-[28rem] h-[28rem] object-contain" style={{
+            <img src={mascotImg} alt="Mascote" className="w-[50rem] h-[50rem] object-contain" style={{
               filter: "drop-shadow(0 0 25px hsla(var(--accent), 0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4))",
             }} />
           </div>
