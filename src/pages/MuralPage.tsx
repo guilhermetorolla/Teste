@@ -168,6 +168,9 @@ export default function MuralPage() {
           <Button variant="ghost" size="sm" onClick={() => setConfigOpen(true)} className="h-8 w-8 p-0 text-white/60 hover:text-white hover:bg-white/10">
             <Settings className="w-4 h-4" />
           </Button>
+          <Button variant="ghost" size="sm" onClick={castToTV} className="h-8 w-8 p-0 text-white/60 hover:text-white hover:bg-white/10" title="Espelhar na TV">
+            <MonitorPlay className="w-4 h-4" />
+          </Button>
           <Button variant="ghost" size="sm" onClick={toggleFullscreen} className="h-8 w-8 p-0 text-white/60 hover:text-white hover:bg-white/10">
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </Button>
