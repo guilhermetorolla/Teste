@@ -360,22 +360,22 @@ function CelebrationOverlay() {
       ))}
 
       {/* Mascot flying in */}
-      <div className="absolute inset-0 flex items-center justify-center z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
+      <div className="absolute bottom-6 right-6 z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
         <div className="relative" style={{ animation: "mascotHover 2s 2s ease-in-out infinite" }}>
           {/* Wing flap wrapper */}
           <div style={{ animation: "mascotWingFlap 0.3s ease-in-out 8" }}>
-            <img src={mascotImg} alt="Mascote" className="w-[50rem] h-[50rem] object-contain" style={{
-              filter: "drop-shadow(0 0 25px hsla(var(--accent), 0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4))",
+            <img src={mascotImg} alt="Mascote" className="w-40 h-40 object-contain" style={{
+              filter: "drop-shadow(0 0 15px hsla(var(--accent), 0.4)) drop-shadow(0 6px 15px rgba(0,0,0,0.3))",
             }} />
           </div>
           {/* Speed lines during flight */}
-          <div className="absolute top-1/2 -left-16 pointer-events-none" style={{ animation: "mascotSpeedLines 1.2s 0.2s ease-out both" }}>
+          <div className="absolute top-1/2 -left-8 pointer-events-none" style={{ animation: "mascotSpeedLines 1.2s 0.2s ease-out both" }}>
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-[2px] rounded-full mb-2" style={{
-                width: `${20 + i * 8}px`,
+              <div key={i} className="h-[2px] rounded-full mb-1" style={{
+                width: `${12 + i * 4}px`,
                 background: `linear-gradient(90deg, transparent, hsla(var(--accent), ${0.6 - i * 0.12}))`,
                 animation: `speedLine 0.8s ${0.3 + i * 0.1}s ease-out both`,
-                transform: `translateY(${-6 + i * 6}px)`,
+                transform: `translateY(${-4 + i * 4}px)`,
               }} />
             ))}
           </div>
@@ -383,19 +383,19 @@ function CelebrationOverlay() {
           <div className="absolute inset-0 pointer-events-none">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="absolute rounded-full bg-accent" style={{
-                width: `${4 + Math.random() * 4}px`,
-                height: `${4 + Math.random() * 4}px`,
-                left: `${-10 - i * 12}px`,
+                width: `${3 + Math.random() * 3}px`,
+                height: `${3 + Math.random() * 3}px`,
+                left: `${-6 - i * 8}px`,
                 top: `${30 + Math.sin(i) * 20}%`,
-                boxShadow: '0 0 6px hsl(var(--accent))',
+                boxShadow: '0 0 4px hsl(var(--accent))',
                 animation: `sparkleTrail 0.6s ${0.3 + i * 0.12}s ease-out both`,
               }} />
             ))}
           </div>
           {/* Speech bubble - appears after landing */}
-          <div className="absolute top-[10%] -left-[10%] bg-white rounded-3xl px-8 py-4 shadow-2xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
-            <p className="text-3xl font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
-            <div className="absolute bottom-[-8px] right-12 w-4 h-4 bg-white rotate-45 border-r border-b border-white/20" />
+          <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-white rounded-2xl px-4 py-2 shadow-xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+            <p className="text-sm font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
+            <div className="absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-white rotate-45 border-r border-b border-white/20" />
           </div>
           {/* Landing dust */}
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 pointer-events-none" style={{ animation: "landingDust 0.6s 1.6s ease-out both" }}>
