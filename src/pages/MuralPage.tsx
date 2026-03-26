@@ -359,14 +359,54 @@ function CelebrationOverlay() {
         }} />
       ))}
 
-      {/* Mascot thumbs up */}
-      <div className="absolute bottom-8 right-12 z-[60]" style={{ animation: "mascotEnter 0.8s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
-        <div className="relative">
-          <img src={mascotImg} alt="Mascote" className="w-40 h-40 lg:w-52 lg:h-52 object-contain drop-shadow-2xl" style={{ filter: "drop-shadow(0 0 20px hsla(var(--accent), 0.4))" }} />
-          {/* Speech bubble */}
-          <div className="absolute -top-10 -left-8 bg-white rounded-2xl px-4 py-2 shadow-xl border border-white/20" style={{ animation: "mascotBubble 0.5s 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+      {/* Mascot flying in */}
+      <div className="absolute bottom-8 right-12 z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
+        <div className="relative" style={{ animation: "mascotHover 2s 2s ease-in-out infinite" }}>
+          {/* Wing flap wrapper */}
+          <div style={{ animation: "mascotWingFlap 0.3s ease-in-out 8" }}>
+            <img src={mascotImg} alt="Mascote" className="w-40 h-40 lg:w-52 lg:h-52 object-contain" style={{
+              filter: "drop-shadow(0 0 25px hsla(var(--accent), 0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4))",
+            }} />
+          </div>
+          {/* Speed lines during flight */}
+          <div className="absolute top-1/2 -left-16 pointer-events-none" style={{ animation: "mascotSpeedLines 1.2s 0.2s ease-out both" }}>
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-[2px] rounded-full mb-2" style={{
+                width: `${20 + i * 8}px`,
+                background: `linear-gradient(90deg, transparent, hsla(var(--accent), ${0.6 - i * 0.12}))`,
+                animation: `speedLine 0.8s ${0.3 + i * 0.1}s ease-out both`,
+                transform: `translateY(${-6 + i * 6}px)`,
+              }} />
+            ))}
+          </div>
+          {/* Sparkle trail */}
+          <div className="absolute inset-0 pointer-events-none">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="absolute rounded-full bg-accent" style={{
+                width: `${4 + Math.random() * 4}px`,
+                height: `${4 + Math.random() * 4}px`,
+                left: `${-10 - i * 12}px`,
+                top: `${30 + Math.sin(i) * 20}%`,
+                boxShadow: '0 0 6px hsl(var(--accent))',
+                animation: `sparkleTrail 0.6s ${0.3 + i * 0.12}s ease-out both`,
+              }} />
+            ))}
+          </div>
+          {/* Speech bubble - appears after landing */}
+          <div className="absolute -top-14 -left-12 bg-white rounded-2xl px-5 py-2.5 shadow-2xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
             <p className="text-sm font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
             <div className="absolute bottom-[-6px] right-8 w-3 h-3 bg-white rotate-45 border-r border-b border-white/20" />
+          </div>
+          {/* Landing dust */}
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 pointer-events-none" style={{ animation: "landingDust 0.6s 1.6s ease-out both" }}>
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="absolute rounded-full bg-white/20 blur-sm" style={{
+                width: `${8 + i * 4}px`,
+                height: `${4 + i * 2}px`,
+                left: `${-20 + i * 10}px`,
+                animation: `dustPuff ${0.4 + i * 0.1}s 1.6s ease-out both`,
+              }} />
+            ))}
           </div>
         </div>
       </div>
@@ -375,8 +415,53 @@ function CelebrationOverlay() {
         @keyframes muralFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes muralBurst { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
         @keyframes muralConfetti { 0% { opacity: 1; transform: rotate(0deg) translateY(0); } 100% { opacity: 0; transform: rotate(720deg) translateY(100vh); } }
-        @keyframes mascotEnter { 0% { opacity: 0; transform: translateY(100px) scale(0.3) rotate(10deg); } 100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); } }
-        @keyframes mascotBubble { 0% { opacity: 0; transform: scale(0); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes mascotFlyIn {
+          0% { opacity: 0; transform: translate(300px, -200px) scale(0.3) rotate(-15deg); }
+          25% { opacity: 1; transform: translate(150px, -120px) scale(0.6) rotate(8deg); }
+          50% { transform: translate(40px, -40px) scale(0.85) rotate(-5deg); }
+          70% { transform: translate(-10px, 10px) scale(1.05) rotate(3deg); }
+          85% { transform: translate(5px, -5px) scale(0.98) rotate(-1deg); }
+          100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+        }
+        @keyframes mascotWingFlap {
+          0%, 100% { transform: scaleX(1) rotate(0deg); }
+          25% { transform: scaleX(0.95) rotate(-2deg); }
+          50% { transform: scaleX(1.03) rotate(1deg); }
+          75% { transform: scaleX(0.97) rotate(-1deg); }
+        }
+        @keyframes mascotHover {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          33% { transform: translateY(-6px) rotate(1deg); }
+          66% { transform: translateY(-3px) rotate(-0.5deg); }
+        }
+        @keyframes mascotBubble {
+          0% { opacity: 0; transform: scale(0) translateY(10px); }
+          60% { transform: scale(1.1) translateY(-2px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes mascotSpeedLines {
+          0% { opacity: 1; }
+          100% { opacity: 0; }
+        }
+        @keyframes speedLine {
+          0% { opacity: 0; transform: translateX(30px) scaleX(0); }
+          30% { opacity: 1; transform: translateX(0) scaleX(1); }
+          100% { opacity: 0; transform: translateX(-20px) scaleX(0.5); }
+        }
+        @keyframes sparkleTrail {
+          0% { opacity: 1; transform: scale(1); }
+          100% { opacity: 0; transform: scale(0) translateX(-20px); }
+        }
+        @keyframes landingDust {
+          0% { opacity: 0; }
+          30% { opacity: 1; }
+          100% { opacity: 0; }
+        }
+        @keyframes dustPuff {
+          0% { opacity: 0; transform: scale(0) translateY(0); }
+          40% { opacity: 0.6; transform: scale(1.2) translateY(-4px); }
+          100% { opacity: 0; transform: scale(1.8) translateY(-10px); }
+        }
       `}</style>
     </div>
   );
