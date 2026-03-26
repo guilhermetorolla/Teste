@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { useBranding } from "@/hooks/useBrandingStore";
 import { useModuleEnabled, MODULE_PATH_MAP } from "@/hooks/useModuleEnabled";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const allMenuItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", permission: "view_dashboard", moduleKey: "dashboard" },
