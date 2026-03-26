@@ -1,6 +1,7 @@
 import { ReactNode, useState } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { Topbar } from "./Topbar";
+import { useBranding } from "@/hooks/useBrandingStore";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -8,6 +9,8 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Trigger branding CSS vars application on mount
+  useBranding();
 
   return (
     <div className="min-h-screen flex bg-background">
