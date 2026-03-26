@@ -38,11 +38,11 @@ export default function DashboardPage() {
 
   return (
     <AppLayout>
-      <PageHeader title="Dashboard" description="Visão geral do engajamento e reconhecimento">
+      <PageHeader title="Dashboard" description="Visão geral do engajamento e reconhecimento" action={
         <Button variant="outline" size="sm" onClick={exportCSV} className="gap-1.5">
           <Download className="w-3.5 h-3.5" /> Exportar CSV
         </Button>
-      </PageHeader>
+      } />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats ? (
