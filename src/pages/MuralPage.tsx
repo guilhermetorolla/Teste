@@ -472,11 +472,10 @@ function HighlightCard({ feedback, isNew, enableEffects }: { feedback: FeedbackE
   const typeInfo = FEEDBACK_TYPES.find((t) => t.value === feedback.type);
 
   return (
-    <div className="relative rounded-2xl overflow-hidden transition-all duration-700 flex-1" style={{
+    <div className="relative rounded-2xl overflow-hidden transition-all duration-700" style={{
       boxShadow: isNew && enableEffects
-        ? "0 0 80px 15px hsla(var(--primary), 0.3), 0 0 160px 40px hsla(var(--accent), 0.1)"
+        ? "0 0 40px 8px hsla(var(--primary), 0.2), 0 0 80px 20px hsla(var(--accent), 0.08)"
         : "0 8px 40px rgba(0,0,0,0.3)",
-      transform: isNew && enableEffects ? "scale(1.01)" : "scale(1)",
     }}>
       {/* Animated shimmer border */}
       {isNew && enableEffects && (
