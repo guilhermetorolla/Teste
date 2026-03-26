@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { LucideIcon } from "lucide-react";
+import coverBrand from "@/assets/cover-brand.png";
 
 interface GradientHeaderProps {
   title: string;
@@ -10,8 +11,9 @@ interface GradientHeaderProps {
 
 export function GradientHeader({ title, description, icon: Icon, action }: GradientHeaderProps) {
   return (
-    <div className="bg-gradient-brand rounded-2xl p-6 md:p-8 mb-8 shadow-brand animate-fade-in relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl" />
+    <div className="rounded-2xl p-6 md:p-8 mb-8 shadow-brand animate-fade-in relative overflow-hidden">
+      <img src={coverBrand} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-primary/60" />
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
