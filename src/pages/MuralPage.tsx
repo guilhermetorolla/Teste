@@ -9,11 +9,14 @@ import {
   Coins, Heart, Settings, Maximize, Minimize, Trophy,
   Zap, Clock, MessageSquare, Sparkles, Volume2, VolumeX,
   PartyPopper, Star, TrendingUp, Award, Crown, ArrowRight,
+  ArrowLeft, MonitorPlay,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 import mascotImg from "@/assets/mascot.png";
 
 export default function MuralPage() {
+  const navigate = useNavigate();
   const { feedbacks } = useFeedbackStore();
   const { config, updateConfig, filteredFeedbacks, newFeedback, automationEvents } = useMuralStore(feedbacks);
 
@@ -58,6 +61,16 @@ export default function MuralPage() {
     }
   }, []);
 
+  const castToTV = useCallback(() => {
+    const muralUrl = `${window.location.origin}/mural`;
+    const newWindow = window.open(muralUrl, '_blank', 'noopener,noreferrer');
+    if (!newWindow) {
+      navigator.clipboard.writeText(muralUrl).then(() => {
+        alert(`Link copiado!\n\nAbra este link na TV:\n${muralUrl}`);
+      });
+    }
+  }, []);
+
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", handler);
@@ -89,7 +102,7 @@ export default function MuralPage() {
   const isNewHighlight = !!newFeedback;
 
   return (
-    <AppLayout hideTopbar>
+    <AppLayout hideTopbar hideSidebar>
     <div className="min-h-screen relative overflow-hidden mural-root">
       {/* Animated mesh background */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -124,6 +137,9 @@ export default function MuralPage() {
       {/* Top bar */}
       <div className="relative z-20 flex items-center justify-between px-6 py-3 border-b border-white/5 bg-black/20 backdrop-blur-xl">
         <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')} className="h-9 w-9 p-0 text-white/70 hover:text-white hover:bg-white/10 rounded-xl">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
@@ -151,6 +167,9 @@ export default function MuralPage() {
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setConfigOpen(true)} className="h-8 w-8 p-0 text-white/60 hover:text-white hover:bg-white/10">
             <Settings className="w-4 h-4" />
+          </Button>
+          <Button variant="ghost" size="sm" onClick={castToTV} className="h-8 w-8 p-0 text-white/60 hover:text-white hover:bg-white/10" title="Espelhar na TV">
+            <MonitorPlay className="w-4 h-4" />
           </Button>
           <Button variant="ghost" size="sm" onClick={toggleFullscreen} className="h-8 w-8 p-0 text-white/60 hover:text-white hover:bg-white/10">
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
