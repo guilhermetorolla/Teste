@@ -7,6 +7,7 @@ import { RankingUserDialog } from "@/components/ranking/RankingUserDialog";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useAuth } from "@/hooks/useAuth";
+import { useRankingTracker } from "@/hooks/useRankingTracker";
 import {
   Trophy, Coins, Users, Search, Crown, Medal, Award,
   Send, Star, TrendingUp, Flame, Sparkles, ArrowUp,
