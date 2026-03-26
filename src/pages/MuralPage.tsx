@@ -360,7 +360,7 @@ function CelebrationOverlay() {
       ))}
 
       {/* Mascot flying in */}
-      <div className="absolute bottom-6 right-6 z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
+      <div className="absolute bottom-[2vh] right-[2vw] z-[60]" style={{ animation: "mascotFlyIn 1.8s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both" }}>
         <div className="relative" style={{ animation: "mascotHover 2s 2s ease-in-out infinite" }}>
           {/* Wing flap wrapper */}
           <div style={{ animation: "mascotWingFlap 0.3s ease-in-out 8" }}>
