@@ -11,6 +11,7 @@ import {
   PartyPopper, Star, TrendingUp, Award, Crown, ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import mascotImg from "@/assets/mascot.png";
 
 export default function MuralPage() {
   const { feedbacks } = useFeedbackStore();
@@ -314,7 +315,7 @@ function StatCard({ icon: Icon, value, label, gradient, iconColor }: {
   );
 }
 
-/* ─── Celebration Overlay ─── */
+/* ─── Celebration Overlay with Mascot ─── */
 function CelebrationOverlay() {
   const particles = useMemo(() =>
     Array.from({ length: 60 }, (_, i) => ({
@@ -331,7 +332,6 @@ function CelebrationOverlay() {
       ][Math.floor(Math.random() * 8)],
       rotation: Math.random() * 360,
       shape: ["circle", "rect", "star"][Math.floor(Math.random() * 3)] as string,
-      drift: -50 + Math.random() * 100,
     })),
     []
   );
@@ -358,13 +358,25 @@ function CelebrationOverlay() {
           boxShadow: `0 0 6px ${p.color}`,
         }} />
       ))}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl"
-        style={{ animation: "muralEmoji 1.8s ease-out forwards" }}>🎉</div>
+
+      {/* Mascot thumbs up */}
+      <div className="absolute bottom-8 right-12 z-[60]" style={{ animation: "mascotEnter 0.8s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+        <div className="relative">
+          <img src={mascotImg} alt="Mascote" className="w-40 h-40 lg:w-52 lg:h-52 object-contain drop-shadow-2xl" style={{ filter: "drop-shadow(0 0 20px hsla(var(--accent), 0.4))" }} />
+          {/* Speech bubble */}
+          <div className="absolute -top-10 -left-8 bg-white rounded-2xl px-4 py-2 shadow-xl border border-white/20" style={{ animation: "mascotBubble 0.5s 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+            <p className="text-sm font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
+            <div className="absolute bottom-[-6px] right-8 w-3 h-3 bg-white rotate-45 border-r border-b border-white/20" />
+          </div>
+        </div>
+      </div>
+
       <style>{`
         @keyframes muralFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes muralBurst { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
-        @keyframes muralConfetti { 0% { opacity: 1; transform: rotate(0deg) translateY(0); } 100% { opacity: 0; transform: rotate(720deg) translateY(100vh) translateX(var(--drift, 0px)); } }
-        @keyframes muralEmoji { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(-20deg); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.6) rotate(5deg); } 50% { transform: translate(-50%, -50%) scale(1.2) rotate(0deg); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) translateY(-120px); } }
+        @keyframes muralConfetti { 0% { opacity: 1; transform: rotate(0deg) translateY(0); } 100% { opacity: 0; transform: rotate(720deg) translateY(100vh); } }
+        @keyframes mascotEnter { 0% { opacity: 0; transform: translateY(100px) scale(0.3) rotate(10deg); } 100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); } }
+        @keyframes mascotBubble { 0% { opacity: 0; transform: scale(0); } 100% { opacity: 1; transform: scale(1); } }
       `}</style>
     </div>
   );
@@ -436,9 +448,53 @@ function HighlightCard({ feedback, isNew, enableEffects }: { feedback: FeedbackE
         <div className="flex items-start gap-8 relative z-10"
           style={isNew && enableEffects ? { animation: "muralSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards" } : {}}>
 
-          {/* Recipient */}
+          {/* Recipient with fireworks */}
           <div className="flex flex-col items-center shrink-0">
             <div className="relative">
+              {/* Fireworks bursting from avatar */}
+              {isNew && enableEffects && (
+                <div className="absolute inset-0 z-20 pointer-events-none">
+                  {[...Array(12)].map((_, i) => {
+                    const angle = (i * 30) * (Math.PI / 180);
+                    const dist = 55 + Math.random() * 30;
+                    const x = Math.cos(angle) * dist;
+                    const y = Math.sin(angle) * dist;
+                    const colors = ["hsl(45,100%,60%)", "hsl(10,90%,60%)", "hsl(var(--accent))", "hsl(280,70%,60%)", "hsl(140,70%,55%)", "hsl(var(--primary))"];
+                    return (
+                      <div key={i} className="absolute left-1/2 top-1/2" style={{
+                        width: '6px', height: '6px', borderRadius: '50%',
+                        backgroundColor: colors[i % colors.length],
+                        boxShadow: `0 0 8px 2px ${colors[i % colors.length]}`,
+                        animation: `firework${i} 1.2s ${0.1 + i * 0.05}s ease-out both`,
+                      }}>
+                        <style>{`
+                          @keyframes firework${i} {
+                            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+                            30% { transform: translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1.5); opacity: 1; }
+                            100% { transform: translate(calc(-50% + ${x * 1.5}px), calc(-50% + ${y * 1.5 + 30}px)) scale(0); opacity: 0; }
+                          }
+                        `}</style>
+                      </div>
+                    );
+                  })}
+                  {/* Sparkle ring */}
+                  <div className="absolute inset-[-12px] rounded-full" style={{
+                    border: '2px solid transparent',
+                    backgroundImage: 'linear-gradient(transparent, transparent), linear-gradient(90deg, hsl(45,100%,60%), hsl(var(--accent)), hsl(280,70%,60%), hsl(45,100%,60%))',
+                    backgroundOrigin: 'border-box',
+                    backgroundClip: 'padding-box, border-box',
+                    animation: 'fireworkRing 1.5s ease-out both',
+                  }} />
+                  <style>{`
+                    @keyframes fireworkRing {
+                      0% { transform: scale(0.5); opacity: 0; }
+                      30% { transform: scale(1.1); opacity: 1; }
+                      100% { transform: scale(1.6); opacity: 0; }
+                    }
+                  `}</style>
+                </div>
+              )}
+
               <div className="absolute inset-[-4px] rounded-full bg-gradient-to-br from-accent via-primary to-accent opacity-60 blur-[2px]" />
               <img src={feedback.toAvatar} alt="" className="relative w-24 h-24 lg:w-28 lg:h-28 rounded-full border-[3px] border-white/20 shadow-2xl" />
               {isNew && enableEffects && (
