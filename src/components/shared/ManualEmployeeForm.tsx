@@ -35,7 +35,6 @@ export function ManualEmployeeForm({ departments, onSubmit, onCancel }: ManualEm
   const [saving, setSaving] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const { profiles, assignProfile } = usePermissionStore();
-  const [saving, setSaving] = useState(false);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
