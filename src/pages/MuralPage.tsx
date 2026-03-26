@@ -90,7 +90,7 @@ export default function MuralPage() {
 
   return (
     <AppLayout hideTopbar>
-    <div className="min-h-[calc(100vh-4rem)] relative overflow-hidden mural-root">
+    <div className="min-h-screen relative overflow-hidden mural-root">
       {/* Animated mesh background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,40%,8%)] via-[hsl(222,35%,12%)] to-[hsl(230,30%,6%)]" />
