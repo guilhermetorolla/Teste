@@ -23,6 +23,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } = useNotificationStore();
+  const { dark, toggle: toggleTheme } = useTheme();
 
   const handleLogout = () => {
     logout();
