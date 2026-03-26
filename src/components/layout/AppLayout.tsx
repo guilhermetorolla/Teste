@@ -2,6 +2,7 @@ import { ReactNode, useState } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { Topbar } from "./Topbar";
 import { useBranding } from "@/hooks/useBrandingStore";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -10,7 +11,8 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, hideTopbar = false, hideSidebar = false }: AppLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const isMobile = useIsMobile();
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   useBranding();
 
   return (

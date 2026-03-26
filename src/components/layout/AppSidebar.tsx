@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { useBranding } from "@/hooks/useBrandingStore";
 import { useModuleEnabled, MODULE_PATH_MAP } from "@/hooks/useModuleEnabled";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const allMenuItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", permission: "view_dashboard", moduleKey: "dashboard" },
@@ -39,7 +40,7 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const { hasPermission } = usePermissionStore();
   const branding = useBranding();
   const moduleStates = useModuleEnabled();
-
+  const isMobile = useIsMobile();
   const userId = user?.id ?? "";
   const isModuleEnabled = (key: string) => !key || moduleStates[key] !== false;
 
@@ -52,6 +53,7 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
     return (
       <Link
         to={item.path}
+        onClick={() => isMobile && onToggle()}
         className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
           active
             ? "bg-sidebar-accent text-sidebar-primary font-semibold"
