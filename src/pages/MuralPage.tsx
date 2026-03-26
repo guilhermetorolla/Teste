@@ -207,7 +207,7 @@ export default function MuralPage() {
 
             {/* Recent grid - fill remaining space */}
             {filteredFeedbacks.length > 1 && (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 flex-1">
+              <div className="grid grid-cols-3 grid-rows-2 gap-3 flex-1">
                 {filteredFeedbacks.slice(1, 7).map((fb, i) => (
                   <RecentCard key={fb.id} feedback={fb} index={i} />
                 ))}
