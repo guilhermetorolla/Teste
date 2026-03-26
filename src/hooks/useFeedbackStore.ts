@@ -56,17 +56,35 @@ const seedFeedbacks: FeedbackEntry[] = [
   },
 ];
 
-const seedWallet: WalletEntry[] = seedFeedbacks.flatMap((fb) => [
-  { id: `w-r-${fb.id}`, userId: fb.toId, feedbackId: fb.id, coins: fb.coins, type: "received" as const, fromName: fb.fromName, createdAt: fb.createdAt },
-  { id: `w-s-${fb.id}`, userId: fb.fromId, feedbackId: fb.id, coins: fb.coins, type: "sent" as const, toName: fb.toName, createdAt: fb.createdAt },
-]);
+function buildWalletFromFeedbacks(feedbacks: FeedbackEntry[]): WalletEntry[] {
+  return feedbacks.flatMap((fb) => [
+    { id: `w-r-${fb.id}`, userId: fb.toId, feedbackId: fb.id, coins: fb.coins, type: "received" as const, fromName: fb.fromName, createdAt: fb.createdAt },
+    { id: `w-s-${fb.id}`, userId: fb.fromId, feedbackId: fb.id, coins: fb.coins, type: "sent" as const, toName: fb.toName, createdAt: fb.createdAt },
+  ]);
+}
+
+// ── Local persistence for mock mode ────────────────────────────────────────
+
+const MOCK_FB_KEY = "reconhece:mock_feedbacks";
+
+function loadMockFeedbacks(): FeedbackEntry[] {
+  try {
+    const raw = localStorage.getItem(MOCK_FB_KEY);
+    return raw ? JSON.parse(raw) : seedFeedbacks;
+  } catch {
+    return seedFeedbacks;
+  }
+}
+
+function saveMockFeedbacks(feedbacks: FeedbackEntry[]) {
+  localStorage.setItem(MOCK_FB_KEY, JSON.stringify(feedbacks));
+}
 
 // ── Query keys ─────────────────────────────────────────────────────────────
 
 const feedbackKeys = {
   all: ["feedbacks"] as const,
   list: () => [...feedbackKeys.all, "list"] as const,
-  wallet: () => ["wallet"] as const,
 };
 
 // ── Hook ────────────────────────────────────────────────────────────────────
@@ -78,10 +96,9 @@ export function useFeedbackStore() {
   const { data: feedbacks = [] } = useQuery({
     queryKey: feedbackKeys.list(),
     queryFn: async (): Promise<FeedbackEntry[]> => {
-      if (USE_MOCK) return seedFeedbacks;
+      if (USE_MOCK) return loadMockFeedbacks();
       try {
         const result = await apiFetch<any[]>("/feedbacks?limit=200");
-        // Map API response to FeedbackEntry shape
         return result.map((f: any) => ({
           id: f.id,
           fromId: f.fromUserId ?? f.fromId,
@@ -102,43 +119,23 @@ export function useFeedbackStore() {
           createdAt: f.createdAt,
         }));
       } catch {
-        return seedFeedbacks;
+        return loadMockFeedbacks();
       }
     },
     retry: false,
     staleTime: 30_000,
   });
 
-  // Fetch wallet from API with mock fallback
-  const { data: wallet = [] } = useQuery({
-    queryKey: feedbackKeys.wallet(),
-    queryFn: async (): Promise<WalletEntry[]> => {
-      if (USE_MOCK) return seedWallet;
-      try {
-        const history = await apiFetch<any[]>("/wallet/history");
-        return history.map((t: any) => ({
-          id: t.id,
-          userId: t.userId,
-          feedbackId: t.feedbackId ?? "",
-          coins: Math.abs(t.points ?? t.coins ?? 0),
-          type: t.type === "CREDIT" ? "received" as const : "sent" as const,
-          fromName: t.fromName ?? "",
-          toName: t.toName ?? "",
-          createdAt: t.createdAt,
-        }));
-      } catch {
-        return seedWallet;
-      }
-    },
-    retry: false,
-    staleTime: 30_000,
-  });
+  // Wallet derived from feedbacks (single source of truth)
+  const wallet = useMemo(() => buildWalletFromFeedbacks(feedbacks), [feedbacks]);
 
-  // Add feedback mutation
+  // Add feedback mutation with optimistic cache update
   const addMutation = useMutation({
-    mutationFn: async (fb: Omit<FeedbackEntry, "id" | "createdAt">) => {
+    mutationFn: async (fb: FeedbackEntry) => {
       if (USE_MOCK) {
-        return { ...fb, id: `fb-${Date.now()}`, createdAt: new Date().toISOString() } as FeedbackEntry;
+        const current = loadMockFeedbacks();
+        saveMockFeedbacks([fb, ...current]);
+        return fb;
       }
       return apiFetch<FeedbackEntry>("/feedbacks", {
         method: "POST",
@@ -153,29 +150,57 @@ export function useFeedbackStore() {
         }),
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
-      queryClient.invalidateQueries({ queryKey: feedbackKeys.wallet() });
+    onMutate: async (newFb) => {
+      await queryClient.cancelQueries({ queryKey: feedbackKeys.list() });
+      const prev = queryClient.getQueryData<FeedbackEntry[]>(feedbackKeys.list()) ?? [];
+      queryClient.setQueryData(feedbackKeys.list(), [newFb, ...prev]);
+      return { prev };
+    },
+    onError: (_err, _fb, context) => {
+      if (context?.prev) {
+        queryClient.setQueryData(feedbackKeys.list(), context.prev);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.list() });
     },
   });
 
   // Delete feedback mutation
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      if (USE_MOCK) return;
+      if (USE_MOCK) {
+        const current = loadMockFeedbacks();
+        saveMockFeedbacks(current.filter((f) => f.id !== id));
+        return;
+      }
       return apiFetch(`/feedbacks/${id}`, { method: "DELETE" });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
-      queryClient.invalidateQueries({ queryKey: feedbackKeys.wallet() });
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: feedbackKeys.list() });
+      const prev = queryClient.getQueryData<FeedbackEntry[]>(feedbackKeys.list()) ?? [];
+      queryClient.setQueryData(feedbackKeys.list(), prev.filter((f) => f.id !== id));
+      return { prev };
+    },
+    onError: (_err, _id, context) => {
+      if (context?.prev) {
+        queryClient.setQueryData(feedbackKeys.list(), context.prev);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: feedbackKeys.list() });
     },
   });
 
   const addFeedback = useCallback(
     (fb: Omit<FeedbackEntry, "id" | "createdAt">) => {
-      addMutation.mutate(fb);
-      // Return a temporary entry for immediate UI feedback
-      return { ...fb, id: `fb-${Date.now()}`, createdAt: new Date().toISOString() } as FeedbackEntry;
+      const entry: FeedbackEntry = {
+        ...fb,
+        id: `fb-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        createdAt: new Date().toISOString(),
+      };
+      addMutation.mutate(entry);
+      return entry;
     },
     [addMutation]
   );
