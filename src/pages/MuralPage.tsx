@@ -92,7 +92,7 @@ export default function MuralPage() {
   const isNewHighlight = !!newFeedback;
 
   return (
-    <AppLayout hideTopbar>
+    <AppLayout hideTopbar hideSidebar>
     <div className="min-h-screen relative overflow-hidden mural-root">
       {/* Animated mesh background */}
       <div className="fixed inset-0 pointer-events-none z-0">
