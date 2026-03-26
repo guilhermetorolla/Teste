@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { KpiCard } from "@/components/shared/KpiCard";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { DepartmentsEmptyState } from "@/components/departments/DepartmentsEmptyState";
 import { DepartmentStatusBadge } from "@/components/departments/DepartmentStatusBadge";
 import { AddDepartmentDialog } from "@/components/departments/AddDepartmentDialog";
@@ -41,7 +40,7 @@ export default function DepartmentsPage() {
 
   const totalEmployees = allEmployees.length;
   const activeDepts = allDepartments.filter((d) => d.status === "active").length;
-  const totalFeedbacks = allDepartments.reduce((sum, d) => sum + Math.floor(Math.random() * 20) + 3, 0); // mock
+  const totalFeedbacks = allDepartments.reduce((sum, d) => sum + Math.floor(Math.random() * 20) + 3, 0);
 
   const handleSaveDepartment = (dept: Department) => {
     if (editingDept) {
@@ -82,16 +81,24 @@ export default function DepartmentsPage() {
 
   const isEmpty = !isLoading && allDepartments.length === 0;
   const leaders = allEmployees.map((e) => ({ id: e.id, name: e.name }));
-
   const getEmployeeCount = (deptId: string) => allEmployees.filter((e) => e.departmentId === deptId).length;
+
+  const kpis = [
+    { title: "Total de Departamentos", value: allDepartments.length, gradient: "bg-gradient-brand", shadow: "shadow-brand", sub: "cadastrados" },
+    { title: "Departamentos Ativos", value: activeDepts, gradient: "bg-gradient-celebration", shadow: "shadow-brand", sub: `de ${allDepartments.length} total` },
+    { title: "Colaboradores Alocados", value: totalEmployees, gradient: "bg-gradient-gold", shadow: "shadow-gold", sub: "na plataforma" },
+    { title: "Feedbacks Recebidos", value: totalFeedbacks, gradient: "bg-gradient-brand", shadow: "shadow-brand", sub: "todos os setores" },
+  ];
+  const kpiIcons = [Building2, Building2, Users, MessageSquare];
 
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Departamentos"
         description={`${allDepartments.length} departamentos cadastrados`}
+        icon={Building2}
         action={
-          <Button onClick={() => { setEditingDept(null); setAddDialogOpen(true); }} className="gap-2">
+          <Button onClick={() => { setEditingDept(null); setAddDialogOpen(true); }} className="gap-2 bg-primary-foreground/15 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/25">
             <Plus className="w-4 h-4" />Adicionar departamento
           </Button>
         }
@@ -99,17 +106,35 @@ export default function DepartmentsPage() {
 
       {/* KPIs */}
       {!isEmpty && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <KpiCard title="Total de Departamentos" value={allDepartments.length} icon={Building2} />
-          <KpiCard title="Departamentos Ativos" value={activeDepts} icon={Building2} change={`de ${allDepartments.length} total`} changeType="neutral" />
-          <KpiCard title="Colaboradores Alocados" value={totalEmployees} icon={Users} />
-          <KpiCard title="Feedbacks Recebidos" value={totalFeedbacks} icon={MessageSquare} change="todos os setores" changeType="neutral" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          {kpis.map((kpi, i) => {
+            const Icon = kpiIcons[i];
+            return (
+              <div
+                key={kpi.title}
+                className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground animate-scale-in relative overflow-hidden group`}
+                style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+              >
+                <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider opacity-80">{kpi.title}</p>
+                    <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <p className="text-3xl font-extrabold tracking-tight">{typeof kpi.value === "number" ? kpi.value.toLocaleString("pt-BR") : kpi.value}</p>
+                  <p className="text-xs opacity-70 mt-1">{kpi.sub}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Search & Filters */}
       {!isEmpty && (
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="flex flex-col sm:flex-row gap-3 mb-6 animate-fade-in" style={{ animationDelay: "200ms", animationFillMode: "backwards" }}>
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
@@ -143,32 +168,28 @@ export default function DepartmentsPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((dept) => {
+            {filtered.map((dept, i) => {
               const empCount = getEmployeeCount(dept.id);
               return (
                 <div
                   key={dept.id}
-                  className="group bg-card border border-border rounded-xl overflow-hidden hover:shadow-md hover:border-primary/20 transition-all cursor-pointer"
+                  className="group bg-card border border-border rounded-xl overflow-hidden hover:shadow-lg hover:border-accent/30 hover:-translate-y-0.5 transition-all cursor-pointer animate-fade-in"
+                  style={{ animationDelay: `${300 + i * 60}ms`, animationFillMode: "backwards" }}
                   onClick={() => setDetailDept(dept)}
                 >
-                  {/* Cover Image */}
                   {dept.coverImage ? (
                     <div className="h-32 overflow-hidden">
-                      <img
-                        src={dept.coverImage}
-                        alt={dept.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                      <img src={dept.coverImage} alt={dept.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   ) : (
-                    <div className="h-20" style={{ background: `linear-gradient(135deg, hsl(${dept.color} / 0.3), hsl(${dept.color} / 0.1))` }} />
+                    <div className="h-20 bg-gradient-brand opacity-60" />
                   )}
 
                   <div className="p-5">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: `hsl(${dept.color} / 0.15)` }}>
-                          <div className="w-4 h-4 rounded-full" style={{ backgroundColor: `hsl(${dept.color})` }} />
+                        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-gradient-brand shadow-brand">
+                          <Building2 className="w-4 h-4 text-primary-foreground" />
                         </div>
                         <div>
                           <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors text-sm">{dept.name}</h3>
@@ -217,40 +238,20 @@ export default function DepartmentsPage() {
           </div>
 
           {filtered.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Filter className="w-10 h-10 mx-auto mb-3 opacity-40" />
-              <p className="font-medium">Nenhum departamento encontrado</p>
-              <p className="text-sm mt-1">Tente ajustar os filtros de busca.</p>
+            <div className="text-center py-16 animate-fade-in">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-brand mx-auto mb-4 flex items-center justify-center shadow-brand">
+                <Filter className="w-8 h-8 text-primary-foreground" />
+              </div>
+              <p className="font-medium text-foreground mb-1">Nenhum departamento encontrado</p>
+              <p className="text-sm text-muted-foreground">Tente ajustar os filtros de busca.</p>
             </div>
           )}
         </>
       )}
 
-      <AddDepartmentDialog
-        open={addDialogOpen}
-        onOpenChange={(v) => { setAddDialogOpen(v); if (!v) setEditingDept(null); }}
-        onSave={handleSaveDepartment}
-        editingDepartment={editingDept}
-        leaders={leaders}
-      />
-
-      <DepartmentDetailDialog
-        open={!!detailDept}
-        onOpenChange={(v) => { if (!v) setDetailDept(null); }}
-        department={detailDept}
-        employees={allEmployees}
-        onEdit={() => { setEditingDept(detailDept); setDetailDept(null); setAddDialogOpen(true); }}
-        onArchive={() => detailDept && handleArchive(detailDept)}
-        onLinkEmployees={() => { setLinkDept(detailDept); setDetailDept(null); }}
-      />
-
-      <LinkEmployeesDialog
-        open={!!linkDept}
-        onOpenChange={(v) => { if (!v) setLinkDept(null); }}
-        department={linkDept}
-        employees={allEmployees}
-        onLink={handleLinkEmployees}
-      />
+      <AddDepartmentDialog open={addDialogOpen} onOpenChange={(v) => { setAddDialogOpen(v); if (!v) setEditingDept(null); }} onSave={handleSaveDepartment} editingDepartment={editingDept} leaders={leaders} />
+      <DepartmentDetailDialog open={!!detailDept} onOpenChange={(v) => { if (!v) setDetailDept(null); }} department={detailDept} employees={allEmployees} onEdit={() => { setEditingDept(detailDept); setDetailDept(null); setAddDialogOpen(true); }} onArchive={() => detailDept && handleArchive(detailDept)} onLinkEmployees={() => { setLinkDept(detailDept); setDetailDept(null); }} />
+      <LinkEmployeesDialog open={!!linkDept} onOpenChange={(v) => { if (!v) setLinkDept(null); }} department={linkDept} employees={allEmployees} onLink={handleLinkEmployees} />
     </AppLayout>
   );
 }
