@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useDepartments } from "@/hooks/api/useDepartments";
@@ -166,23 +167,11 @@ export default function LeaderPanelPage() {
 
   return (
     <AppLayout>
-      {/* Hero Header */}
-      <div className="bg-gradient-brand rounded-2xl p-6 md:p-8 mb-8 shadow-brand animate-fade-in relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-3xl" />
-        <div className="relative z-10 flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
-            <Sparkles className="w-7 h-7 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground">
-              Painel do Líder
-            </h1>
-            <p className="text-primary-foreground/70 text-sm md:text-base mt-0.5">
-              Gestão da equipe — <strong className="text-primary-foreground/90">{deptName}</strong>
-            </p>
-          </div>
-        </div>
-      </div>
+      <GradientHeader
+        title="Painel do Líder"
+        description={`Gestão da equipe — ${deptName}`}
+        icon={Sparkles}
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
