@@ -7,6 +7,7 @@ import { RankingUserDialog } from "@/components/ranking/RankingUserDialog";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useAuth } from "@/hooks/useAuth";
+import { useRankingTracker } from "@/hooks/useRankingTracker";
 import {
   Trophy, Coins, Users, Search, Crown, Medal, Award,
   Send, Star, TrendingUp, Flame, Sparkles, ArrowUp,
@@ -88,6 +89,9 @@ export default function RankingPage() {
     const set = new Set(ranking.map((u) => u.department));
     return Array.from(set).filter((d) => d !== "—").sort();
   }, [ranking]);
+
+  // Track ranking changes and notify
+  useRankingTracker(ranking);
 
   const top3 = ranking.slice(0, 3);
   const totalCoins = ranking.reduce((s, u) => s + u.coins, 0);
