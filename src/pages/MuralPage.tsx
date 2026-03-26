@@ -393,9 +393,9 @@ function CelebrationOverlay() {
             ))}
           </div>
           {/* Speech bubble - appears after landing */}
-          <div className="absolute -top-14 -left-12 bg-white rounded-2xl px-5 py-2.5 shadow-2xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
-            <p className="text-sm font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
-            <div className="absolute bottom-[-6px] right-8 w-3 h-3 bg-white rotate-45 border-r border-b border-white/20" />
+          <div className="absolute -top-24 -left-20 bg-white rounded-3xl px-8 py-4 shadow-2xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+            <p className="text-3xl font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
+            <div className="absolute bottom-[-8px] right-12 w-4 h-4 bg-white rotate-45 border-r border-b border-white/20" />
           </div>
           {/* Landing dust */}
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 pointer-events-none" style={{ animation: "landingDust 0.6s 1.6s ease-out both" }}>
