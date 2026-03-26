@@ -78,5 +78,19 @@ export function useNotificationStore() {
     saveNotifications([]);
   }, []);
 
-  return { notifications, unreadCount, markAsRead, markAllAsRead, clearAll };
+  const addNotification = useCallback((notif: Omit<Notification, "id" | "createdAt" | "read">) => {
+    setNotifications((prev) => {
+      const newNotif: Notification = {
+        ...notif,
+        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
+      const next = [newNotif, ...prev];
+      saveNotifications(next);
+      return next;
+    });
+  }, []);
+
+  return { notifications, unreadCount, markAsRead, markAllAsRead, clearAll, addNotification };
 }
