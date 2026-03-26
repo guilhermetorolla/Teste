@@ -126,6 +126,9 @@ export default function AdminPage() {
           <TabsTrigger value="branding" className="gap-1.5">
             <Palette className="w-3.5 h-3.5" /> White Label
           </TabsTrigger>
+          <TabsTrigger value="audio" className="gap-1.5">
+            <Volume2 className="w-3.5 h-3.5" /> Áudios
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="permissions" className="space-y-6">
