@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import mascotImg from "@/assets/mascot.png";
+import audioBubbleImg from "@/assets/audio-bubble.png";
 
 export default function MuralPage() {
   const navigate = useNavigate();
