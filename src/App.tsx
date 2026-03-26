@@ -15,6 +15,7 @@ import ApprovalsPage from "./pages/ApprovalsPage";
 import RankingPage from "./pages/RankingPage";
 import MuralPage from "./pages/MuralPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import LeaderPanelPage from "./pages/LeaderPanelPage";
 import PublicFormPage from "./pages/PublicFormPage";
 import AdminPage from "./pages/AdminPage";
 import LoginPage from "./pages/LoginPage";
@@ -51,7 +52,7 @@ const App = () => (
               <Route path="/ranking" element={<RankingPage />} />
               <Route path="/mural" element={<MuralPage />} />
               <Route path="/loja" element={<PrizeStorePage />} />
-              <Route path="/lider" element={<PlaceholderPage title="Painel do Líder" description="Gestão da equipe" />} />
+              <Route path="/lider" element={<LeaderPanelPage />} />
               <Route path="/admin" element={<AdminPage />} />
             </Route>
 
