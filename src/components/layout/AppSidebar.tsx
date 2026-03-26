@@ -40,7 +40,7 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const { hasPermission } = usePermissionStore();
   const branding = useBranding();
   const moduleStates = useModuleEnabled();
-
+  const isMobile = useIsMobile();
   const userId = user?.id ?? "";
   const isModuleEnabled = (key: string) => !key || moduleStates[key] !== false;
 
