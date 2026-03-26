@@ -7,6 +7,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 import DashboardPage from "./pages/DashboardPage";
 import EmployeesPage from "./pages/EmployeesPage";
+import EmployeeProfilePage from "./pages/EmployeeProfilePage";
 import DepartmentsPage from "./pages/DepartmentsPage";
 import CulturePage from "./pages/CulturePage";
 import FeedbacksPage from "./pages/FeedbacksPage";
@@ -16,6 +17,8 @@ import MuralPage from "./pages/MuralPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import PublicFormPage from "./pages/PublicFormPage";
 import AdminPage from "./pages/AdminPage";
+import LoginPage from "./pages/LoginPage";
+import PrizeStorePage from "./pages/PrizeStorePage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,11 +37,12 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/login" element={<LoginPage />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/colaboradores" element={<EmployeesPage />} />
-              <Route path="/colaboradores/:id" element={<PlaceholderPage title="Perfil" description="Perfil do colaborador" />} />
+              <Route path="/colaboradores/:id" element={<EmployeeProfilePage />} />
               <Route path="/departamentos" element={<DepartmentsPage />} />
               <Route path="/cultura" element={<CulturePage />} />
               <Route path="/feedbacks" element={<FeedbacksPage />} />
@@ -46,6 +50,7 @@ const App = () => (
               <Route path="/aprovacoes" element={<ApprovalsPage />} />
               <Route path="/ranking" element={<RankingPage />} />
               <Route path="/mural" element={<MuralPage />} />
+              <Route path="/loja" element={<PrizeStorePage />} />
               <Route path="/lider" element={<PlaceholderPage title="Painel do Líder" description="Gestão da equipe" />} />
               <Route path="/admin" element={<AdminPage />} />
             </Route>
