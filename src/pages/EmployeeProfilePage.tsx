@@ -2,25 +2,34 @@ import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { GradientHeader } from "@/components/shared/GradientHeader";
+import { EditProfileDialog } from "@/components/shared/EditProfileDialog";
 import { useEmployee } from "@/hooks/api/useEmployees";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Coins, MessageSquare, Calendar, Mail, Building2,
-  Award, TrendingUp, ArrowLeft, Star, Users,
+  Award, TrendingUp, ArrowLeft, Star, Users, Pencil,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useQueryClient } from "@tanstack/react-query";
+import { employeeKeys } from "@/hooks/api/useEmployees";
 
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { data: employee, isLoading } = useEmployee(id);
   const { feedbacks, getWalletForUser } = useFeedbackStore();
   const { getProfileForUser } = usePermissionStore();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
+
+  const canEdit = user?.id === id || user?.role === "ADMIN";
 
   if (isLoading) {
     return (
@@ -85,9 +94,16 @@ export default function EmployeeProfilePage() {
                   <h1 className="text-xl font-bold text-foreground">{employee.name}</h1>
                   <p className="text-sm text-muted-foreground">{employee.role}</p>
                 </div>
-                <Badge variant={employee.status === "active" ? "default" : "secondary"}>
-                  {employee.status === "active" ? "Ativo" : "Inativo"}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  {canEdit && (
+                    <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+                      <Pencil className="w-3.5 h-3.5 mr-1" /> Editar
+                    </Button>
+                  )}
+                  <Badge variant={employee.status === "active" ? "default" : "secondary"}>
+                    {employee.status === "active" ? "Ativo" : "Inativo"}
+                  </Badge>
+                </div>
               </div>
               <div className="flex flex-wrap gap-4 mt-3 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" /> {employee.email}</span>
@@ -201,6 +217,18 @@ export default function EmployeeProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      {employee && canEdit && (
+        <EditProfileDialog
+          employee={employee}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onSave={(updated) => {
+            queryClient.setQueryData(employeeKeys.detail(employee.id), { ...employee, ...updated });
+            queryClient.invalidateQueries({ queryKey: employeeKeys.list() });
+          }}
+        />
+      )}
     </AppLayout>
   );
 }
