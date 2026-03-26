@@ -302,6 +302,10 @@ export default function AdminPage() {
           <ModuleSettings />
         </TabsContent>
 
+        <TabsContent value="audio">
+          <AudioSettings />
+        </TabsContent>
+
         <TabsContent value="branding">
           <BrandingSettings />
         </TabsContent>
