@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import mascotImg from "@/assets/mascot.png";
+import { Mascot3D } from "@/components/mural/Mascot3D";
 
 export default function MuralPage() {
   const { feedbacks } = useFeedbackStore();
@@ -120,6 +121,9 @@ export default function MuralPage() {
       </div>
 
       {showCelebration && config.enableEffects && <CelebrationOverlay />}
+
+      {/* 3D Mascot — always visible, intensifies on celebration */}
+      <Mascot3D show={!isEmpty} />
 
       {/* Top bar */}
       <div className="relative z-20 flex items-center justify-between px-6 py-3 border-b border-white/5 bg-black/20 backdrop-blur-xl">
