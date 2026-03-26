@@ -1,22 +1,15 @@
 import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EditPrizeDialog } from "@/components/ranking/EditPrizeDialog";
 import { RankingUserDialog } from "@/components/ranking/RankingUserDialog";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
-import { usePrizeStore } from "@/hooks/usePrizeStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useAuth } from "@/hooks/useAuth";
-import type { Prize } from "@/data/prizeTypes";
 import {
-  Trophy, Coins, Users, Gift, Search, Crown, Medal, Award,
-  Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Send, Star,
-  TrendingUp, Flame, Sparkles, ArrowUp,
+  Trophy, Coins, Users, Search, Crown, Medal, Award,
+  Send, Star, TrendingUp, Flame, Sparkles, ArrowUp,
 } from "lucide-react";
 
 interface RankedUser {
@@ -31,16 +24,12 @@ interface RankedUser {
 
 export default function RankingPage() {
   const { user } = useAuth();
-  const { feedbacks, wallet, getWalletForUser } = useFeedbackStore();
+  const { feedbacks, wallet } = useFeedbackStore();
   const { data: employees = [] } = useEmployees();
-  const { prizes, addPrize, editPrize, removePrize, toggleStatus } = usePrizeStore();
 
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
   const [periodFilter, setPeriodFilter] = useState("all");
-  const [tab, setTab] = useState<"ranking" | "prizes">("ranking");
-  const [prizeDialogOpen, setPrizeDialogOpen] = useState(false);
-  const [editingPrize, setEditingPrize] = useState<Prize | null>(null);
   const [selectedUser, setSelectedUser] = useState<RankedUser | null>(null);
 
   const ranking = useMemo(() => {
@@ -102,9 +91,6 @@ export default function RankingPage() {
 
   const top3 = ranking.slice(0, 3);
   const totalCoins = ranking.reduce((s, u) => s + u.coins, 0);
-  const topUser = ranking[0];
-  const activePrizes = prizes.filter((p) => p.status === "active");
-  const myCoins = user ? (getWalletForUser(user.id).balance) : 0;
 
   const topSender = useMemo(() => {
     const map: Record<string, { name: string; count: number }> = {};
@@ -127,18 +113,12 @@ export default function RankingPage() {
   }, [ranking]);
 
   const isEmpty = feedbacks.length === 0;
-
-  function getEligibility(requiredCoins: number) {
-    if (myCoins >= requiredCoins) return "eligible";
-    return "not_reached";
-  }
-
-  const podiumOrder = [1, 0, 2]; // 2nd, 1st, 3rd
+  const podiumOrder = [1, 0, 2];
 
   return (
     <AppLayout>
       <PageHeader
-        title="Ranking & Premiações"
+        title="Ranking"
         description="Gamificação e reconhecimento dos colaboradores"
       />
 
@@ -189,12 +169,12 @@ export default function RankingPage() {
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-8 translate-x-8" />
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Gift className="w-5 h-5 text-primary" />
+              <Trophy className="w-5 h-5 text-primary" />
             </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Prêmios</span>
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Feedbacks</span>
           </div>
-          <p className="text-3xl font-bold text-foreground">{activePrizes.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">disponíveis para resgate</p>
+          <p className="text-3xl font-bold text-foreground">{feedbacks.length}</p>
+          <p className="text-xs text-muted-foreground mt-1">enviados na plataforma</p>
         </div>
       </div>
 
@@ -235,7 +215,6 @@ export default function RankingPage() {
                   onClick={() => setSelectedUser(u)}
                   className="w-1/3 max-w-[220px] flex flex-col items-center group"
                 >
-                  {/* Avatar + Medal */}
                   <div className="relative mb-3">
                     <div className={`absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gradient-to-br ${medalBg[u.position - 1]} flex items-center justify-center shadow-lg z-10`}>
                       <MedalIcon className="w-3.5 h-3.5 text-white" />
@@ -246,12 +225,8 @@ export default function RankingPage() {
                       className={`${avatarSizes[u.position - 1]} rounded-2xl object-cover border-2 border-card shadow-xl group-hover:scale-105 transition-transform`}
                     />
                   </div>
-
-                  {/* Name */}
                   <p className={`font-bold text-foreground text-center truncate w-full ${isFirst ? "text-sm" : "text-xs"}`}>{u.name}</p>
                   <p className="text-[11px] text-muted-foreground truncate w-full text-center">{u.department}</p>
-
-                  {/* Podium bar */}
                   <div className={`w-full ${heights[u.position - 1]} mt-3 rounded-t-2xl flex flex-col items-center justify-start pt-4 transition-all group-hover:shadow-lg ${
                     isFirst
                       ? "bg-gradient-to-b from-primary/20 to-primary/5 border border-primary/20"
@@ -269,231 +244,105 @@ export default function RankingPage() {
             })}
           </div>
 
-          {/* Tabs + Filters */}
-          <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 mb-5">
-            <Tabs value={tab} onValueChange={(v) => setTab(v as "ranking" | "prizes")} className="w-full lg:w-auto">
-              <TabsList className="h-10 p-1 bg-muted/50">
-                <TabsTrigger value="ranking" className="text-sm gap-1.5 px-5">
-                  <Trophy className="w-3.5 h-3.5" /> Ranking
-                </TabsTrigger>
-                <TabsTrigger value="prizes" className="text-sm gap-1.5 px-5">
-                  <Gift className="w-3.5 h-3.5" /> Prêmios
-                  {activePrizes.length > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 min-w-[20px] text-[10px]">{activePrizes.length}</Badge>
-                  )}
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            <div className="flex gap-2 ml-auto w-full lg:w-auto">
-              {tab === "ranking" ? (
-                <>
-                  <div className="relative flex-1 lg:flex-initial">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar..." className="pl-9 h-10 w-full lg:w-48" />
-                  </div>
-                  <Select value={deptFilter} onValueChange={setDeptFilter}>
-                    <SelectTrigger className="h-10 w-36"><SelectValue placeholder="Depto" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos</SelectItem>
-                      {departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                    <SelectTrigger className="h-10 w-32"><SelectValue placeholder="Período" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Geral</SelectItem>
-                      <SelectItem value="week">Semanal</SelectItem>
-                      <SelectItem value="month">Mensal</SelectItem>
-                      <SelectItem value="year">Anual</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </>
-              ) : (
-                <Button onClick={() => { setEditingPrize(null); setPrizeDialogOpen(true); }} className="gap-2">
-                  <Plus className="w-4 h-4" /> Novo prêmio
-                </Button>
-              )}
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-5">
+            <h3 className="text-sm font-semibold text-foreground">Classificação geral</h3>
+            <div className="flex gap-2 ml-auto w-full sm:w-auto">
+              <div className="relative flex-1 sm:flex-initial">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar..." className="pl-9 h-10 w-full sm:w-48" />
+              </div>
+              <Select value={deptFilter} onValueChange={setDeptFilter}>
+                <SelectTrigger className="h-10 w-36"><SelectValue placeholder="Depto" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  {departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={periodFilter} onValueChange={setPeriodFilter}>
+                <SelectTrigger className="h-10 w-32"><SelectValue placeholder="Período" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Geral</SelectItem>
+                  <SelectItem value="week">Semanal</SelectItem>
+                  <SelectItem value="month">Mensal</SelectItem>
+                  <SelectItem value="year">Anual</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           {/* Ranking List */}
-          {tab === "ranking" ? (
-            <div className="space-y-2">
-              {filteredRanking.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <Search className="w-10 h-10 text-muted-foreground/30 mb-4" />
-                  <p className="font-semibold text-foreground">Nenhum colaborador encontrado</p>
-                  <p className="text-sm text-muted-foreground mt-1">Ajuste os filtros ou a busca.</p>
-                </div>
-              ) : (
-                filteredRanking.map((u) => {
-                  const isTop3 = u.position <= 3;
-                  const posColors = [
-                    "bg-gradient-to-br from-amber-400 to-yellow-500 text-white",
-                    "bg-gradient-to-br from-slate-300 to-slate-400 text-white",
-                    "bg-gradient-to-br from-orange-400 to-amber-600 text-white",
-                  ];
+          <div className="space-y-2">
+            {filteredRanking.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <Search className="w-10 h-10 text-muted-foreground/30 mb-4" />
+                <p className="font-semibold text-foreground">Nenhum colaborador encontrado</p>
+                <p className="text-sm text-muted-foreground mt-1">Ajuste os filtros ou a busca.</p>
+              </div>
+            ) : (
+              filteredRanking.map((u) => {
+                const isTop3 = u.position <= 3;
+                const posColors = [
+                  "bg-gradient-to-br from-amber-400 to-yellow-500 text-white",
+                  "bg-gradient-to-br from-slate-300 to-slate-400 text-white",
+                  "bg-gradient-to-br from-orange-400 to-amber-600 text-white",
+                ];
 
-                  return (
-                    <button
-                      key={u.id}
-                      onClick={() => setSelectedUser(u)}
-                      className={`w-full text-left rounded-2xl border bg-card px-5 py-4 transition-all hover:shadow-lg active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group ${
-                        isTop3 ? "border-primary/10 hover:border-primary/30" : "border-border hover:border-primary/20"
-                      }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        {/* Position */}
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black shrink-0 ${
-                          isTop3 ? posColors[u.position - 1] : "bg-muted text-muted-foreground"
-                        }`}>
-                          {u.position}
-                        </div>
-
-                        {/* Avatar */}
-                        <img src={u.avatar} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform" />
-
-                        {/* Info */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-bold text-foreground truncate">{u.name}</p>
-                            {isTop3 && <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate">{u.department}</p>
-                        </div>
-
-                        {/* Feedbacks count */}
-                        <div className="hidden sm:flex flex-col items-end">
-                          <span className="text-xs text-muted-foreground">{u.feedbackCount} feedbacks</span>
-                        </div>
-
-                        {/* Coins */}
-                        <div className="flex items-center gap-1.5 bg-accent/10 px-3 py-1.5 rounded-xl">
-                          <Coins className="w-4 h-4 text-accent" />
-                          <span className="text-sm font-bold text-foreground">{u.coins}</span>
-                        </div>
-
-                        {/* Arrow */}
-                        <ArrowUp className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary transition-colors shrink-0 rotate-45" />
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-
-              {/* Department highlight */}
-              {topDept && (
-                <div className="mt-8 rounded-2xl border border-primary/10 bg-gradient-to-r from-primary/5 to-transparent p-5 flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                    <Star className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">🏆 Departamento destaque: {topDept[0]}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{topDept[1]} coins acumuladas pela equipe</p>
-                  </div>
-                  <div className="ml-auto flex items-center gap-1 text-primary">
-                    <TrendingUp className="w-4 h-4" />
-                    <span className="text-xs font-semibold">Líder</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            /* Prizes Tab */
-            <div>
-              {prizes.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 text-center">
-                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-6 shadow-lg">
-                    <Gift className="w-10 h-10 text-primary" />
-                  </div>
-                  <h3 className="text-xl font-bold text-foreground mb-2">Nenhum prêmio cadastrado</h3>
-                  <p className="text-sm text-muted-foreground mb-6 max-w-sm leading-relaxed">
-                    Cadastre prêmios vinculados a faixas de coins para engajar os colaboradores.
-                  </p>
-                  <Button onClick={() => { setEditingPrize(null); setPrizeDialogOpen(true); }} className="gap-2" size="lg">
-                    <Plus className="w-4 h-4" /> Cadastrar primeiro prêmio
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {prizes.sort((a, b) => a.requiredCoins - b.requiredCoins).map((p) => {
-                    const elig = getEligibility(p.requiredCoins);
-                    return (
-                      <div key={p.id} className={`rounded-2xl border bg-card overflow-hidden transition-all hover:shadow-lg group ${
-                        p.status === "inactive" ? "opacity-60" : ""
+                return (
+                  <button
+                    key={u.id}
+                    onClick={() => setSelectedUser(u)}
+                    className={`w-full text-left rounded-2xl border bg-card px-5 py-4 transition-all hover:shadow-lg active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group ${
+                      isTop3 ? "border-primary/10 hover:border-primary/30" : "border-border hover:border-primary/20"
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-black shrink-0 ${
+                        isTop3 ? posColors[u.position - 1] : "bg-muted text-muted-foreground"
                       }`}>
-                        <div className="h-32 bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center relative">
-                          {p.imageUrl ? (
-                            <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <Gift className="w-12 h-12 text-primary/30" />
-                          )}
-                          <Badge
-                            variant={p.status === "active" ? "default" : "secondary"}
-                            className="absolute top-3 right-3 text-[10px]"
-                          >
-                            {p.status === "active" ? "Ativo" : "Inativo"}
-                          </Badge>
-                        </div>
-                        <div className="p-5 space-y-3">
-                          <h4 className="text-sm font-bold text-foreground">{p.name}</h4>
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{p.description}</p>
-                          
-                          <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-1.5 bg-accent/10 px-3 py-1.5 rounded-xl">
-                              <Coins className="w-4 h-4 text-accent" />
-                              <span className="text-sm font-bold text-foreground">{p.requiredCoins}</span>
-                            </div>
-                            <Badge variant="outline" className="text-[10px]">{p.category}</Badge>
-                          </div>
-
-                          {p.status === "active" && (
-                            <div className={`rounded-xl px-3 py-2 text-xs font-medium ${
-                              elig === "eligible"
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                : "bg-muted text-muted-foreground"
-                            }`}>
-                              {elig === "eligible"
-                                ? "✅ Você pode resgatar!"
-                                : `Faltam ${p.requiredCoins - myCoins} coins`}
-                            </div>
-                          )}
-
-                          <div className="flex gap-1.5 pt-3 border-t border-border">
-                            <Button size="sm" variant="ghost" className="h-8 px-2.5 text-xs gap-1.5 flex-1"
-                              onClick={() => { setEditingPrize(p); setPrizeDialogOpen(true); }}>
-                              <Pencil className="w-3 h-3" /> Editar
-                            </Button>
-                            <Button size="sm" variant="ghost" className="h-8 px-2.5 text-xs gap-1.5"
-                              onClick={() => toggleStatus(p.id)}>
-                              {p.status === "active" ? <ToggleLeft className="w-3 h-3" /> : <ToggleRight className="w-3 h-3" />}
-                            </Button>
-                            <Button size="sm" variant="ghost" className="h-8 px-2.5 text-xs gap-1.5 text-destructive hover:text-destructive"
-                              onClick={() => removePrize(p.id)}>
-                              <Trash2 className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        </div>
+                        {u.position}
                       </div>
-                    );
-                  })}
+                      <img src={u.avatar} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0 group-hover:scale-105 transition-transform" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-bold text-foreground truncate">{u.name}</p>
+                          {isTop3 && <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />}
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">{u.department}</p>
+                      </div>
+                      <div className="hidden sm:flex flex-col items-end">
+                        <span className="text-xs text-muted-foreground">{u.feedbackCount} feedbacks</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 bg-accent/10 px-3 py-1.5 rounded-xl">
+                        <Coins className="w-4 h-4 text-accent" />
+                        <span className="text-sm font-bold text-foreground">{u.coins}</span>
+                      </div>
+                      <ArrowUp className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary transition-colors shrink-0 rotate-45" />
+                    </div>
+                  </button>
+                );
+              })
+            )}
+
+            {topDept && (
+              <div className="mt-8 rounded-2xl border border-primary/10 bg-gradient-to-r from-primary/5 to-transparent p-5 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <Star className="w-6 h-6 text-primary" />
                 </div>
-              )}
-            </div>
-          )}
+                <div>
+                  <p className="text-sm font-bold text-foreground">🏆 Departamento destaque: {topDept[0]}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{topDept[1]} coins acumuladas pela equipe</p>
+                </div>
+                <div className="ml-auto flex items-center gap-1 text-primary">
+                  <TrendingUp className="w-4 h-4" />
+                  <span className="text-xs font-semibold">Líder</span>
+                </div>
+              </div>
+            )}
+          </div>
         </>
       )}
 
-      <EditPrizeDialog
-        open={prizeDialogOpen}
-        onClose={() => { setPrizeDialogOpen(false); setEditingPrize(null); }}
-        initial={editingPrize}
-        onSave={(data) => {
-          if (editingPrize) editPrize(editingPrize.id, data);
-          else addPrize(data);
-        }}
-      />
       <RankingUserDialog
         open={!!selectedUser}
         onOpenChange={(v) => { if (!v) setSelectedUser(null); }}
