@@ -15,6 +15,7 @@ import ApprovalsPage from "./pages/ApprovalsPage";
 import RankingPage from "./pages/RankingPage";
 import MuralPage from "./pages/MuralPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import LeaderPanelPage from "./pages/LeaderPanelPage";
 import PublicFormPage from "./pages/PublicFormPage";
 import AdminPage from "./pages/AdminPage";
 import LoginPage from "./pages/LoginPage";
