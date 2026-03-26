@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Video, staticFile } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Img, staticFile } from "remotion";
 import { loadFont } from "@remotion/google-fonts/PlusJakartaSans";
 
 const { fontFamily } = loadFont("normal", { weights: ["400", "600", "700", "800"], subsets: ["latin"] });
@@ -66,7 +66,7 @@ export const Scene5Outro: React.FC = () => {
         opacity: interpolate(frame, [30, 45], [0, 1], { extrapolateRight: "clamp" }),
         transform: `translateY(${hoverY}px)`,
       }}>
-        <Video src={staticFile("images/paruru.mp4")} muted style={{ width: 160, height: 160, objectFit: "contain" as const }} />
+        <Img src={staticFile("images/mascot.png")} style={{ width: 160, height: 160, objectFit: "contain" as const }} />
       </div>
     </AbsoluteFill>
   );

@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Video, staticFile } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Img, staticFile } from "remotion";
 import { loadFont } from "@remotion/google-fonts/PlusJakartaSans";
 
 const { fontFamily } = loadFont("normal", { weights: ["400", "600", "700", "800"], subsets: ["latin"] });
@@ -142,7 +142,7 @@ export const Scene4Celebration: React.FC = () => {
         transform: `translateY(${hoverY}px)`,
         opacity: interpolate(frame, [20, 35], [0, 1], { extrapolateRight: "clamp" }),
       }}>
-        <Video src={staticFile("images/paruru.mp4")} muted style={{ width: 200, height: 200, objectFit: "contain" as const }} />
+        <Img src={staticFile("images/mascot.png")} style={{ width: 200, height: 200, objectFit: "contain" as const }} />
         {/* Bubble */}
         <div style={{
           position: "absolute", top: -50, left: -40,
