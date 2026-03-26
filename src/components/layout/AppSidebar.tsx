@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
+import { useBranding } from "@/hooks/useBrandingStore";
 
 const allMenuItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", permission: "view_dashboard" },
@@ -35,6 +36,7 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const { user } = useAuth();
   const { hasPermission } = usePermissionStore();
 
+  const branding = useBranding();
   const userId = user?.id ?? "";
   const menuItems = allMenuItems.filter((item) => hasPermission(userId, item.permission));
   const leaderItems = allLeaderItems.filter((item) => hasPermission(userId, item.permission));
@@ -72,18 +74,26 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
         <div className={`flex items-center h-16 px-4 border-b border-sidebar-border ${open ? "justify-between" : "justify-center"}`}>
           {open ? (
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
-                <Heart className="w-4 h-4 text-sidebar-primary-foreground" />
-              </div>
+              {branding.logoIconUrl ? (
+                <img src={branding.logoIconUrl} alt="" className="w-8 h-8 rounded-lg object-contain" />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
+                  <Heart className="w-4 h-4 text-sidebar-primary-foreground" />
+                </div>
+              )}
               <div>
-                <span className="text-sm font-bold text-sidebar-accent-foreground">Reconhece</span>
-                <span className="text-xs block text-sidebar-foreground/60">Plataforma de Cultura</span>
+                <span className="text-sm font-bold text-sidebar-accent-foreground">{branding.platformName || "Reconhece"}</span>
+                <span className="text-xs block text-sidebar-foreground/60">{branding.slogan || "Plataforma de Cultura"}</span>
               </div>
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
-              <Heart className="w-4 h-4 text-sidebar-primary-foreground" />
-            </div>
+            branding.logoIconUrl ? (
+              <img src={branding.logoIconUrl} alt="" className="w-8 h-8 rounded-lg object-contain" />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
+                <Heart className="w-4 h-4 text-sidebar-primary-foreground" />
+              </div>
+            )
           )}
           <button
             onClick={onToggle}
