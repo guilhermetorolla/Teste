@@ -94,9 +94,16 @@ export default function EmployeeProfilePage() {
                   <h1 className="text-xl font-bold text-foreground">{employee.name}</h1>
                   <p className="text-sm text-muted-foreground">{employee.role}</p>
                 </div>
-                <Badge variant={employee.status === "active" ? "default" : "secondary"}>
-                  {employee.status === "active" ? "Ativo" : "Inativo"}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  {canEdit && (
+                    <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+                      <Pencil className="w-3.5 h-3.5 mr-1" /> Editar
+                    </Button>
+                  )}
+                  <Badge variant={employee.status === "active" ? "default" : "secondary"}>
+                    {employee.status === "active" ? "Ativo" : "Inativo"}
+                  </Badge>
+                </div>
               </div>
               <div className="flex flex-wrap gap-4 mt-3 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" /> {employee.email}</span>
