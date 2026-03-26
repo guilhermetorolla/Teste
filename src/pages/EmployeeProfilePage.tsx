@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { useEmployee } from "@/hooks/api/useEmployees";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Coins, MessageSquare, Calendar, Mail, Building2,
-  Award, TrendingUp, ArrowLeft, Star,
+  Award, TrendingUp, ArrowLeft, Star, Users,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -41,7 +41,7 @@ export default function EmployeeProfilePage() {
   if (!employee) {
     return (
       <AppLayout>
-        <PageHeader title="Colaborador não encontrado" description="" />
+        <GradientHeader title="Colaborador não encontrado" description="" icon={Users} />
         <Link to="/colaboradores">
           <Button variant="outline" size="sm"><ArrowLeft className="w-4 h-4 mr-1" /> Voltar</Button>
         </Link>
@@ -68,7 +68,10 @@ export default function EmployeeProfilePage() {
       </Link>
 
       {/* Profile header */}
-      <Card className="mb-6">
+      <Card className="mb-6 overflow-hidden">
+        <div className="bg-gradient-brand h-24 relative">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
+        </div>
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-start gap-5">
             <img

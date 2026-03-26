@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +70,7 @@ export default function CulturePage() {
   if (store.isEmpty && isAdmin) {
     return (
       <AppLayout>
-        <PageHeader title="Cultura" description="Valores, missão e identidade da empresa" />
+        <GradientHeader title="Cultura" description="Valores, missão e identidade da empresa" icon={Heart} />
         <div className="flex flex-col items-center justify-center py-20 space-y-6">
           <div className="rounded-full bg-primary/10 p-6">
             <Sparkles className="h-12 w-12 text-primary" />
@@ -95,7 +95,7 @@ export default function CulturePage() {
   if (store.isEmpty) {
     return (
       <AppLayout>
-        <PageHeader title="Cultura" description="Valores, missão e identidade da empresa" />
+        <GradientHeader title="Cultura" description="Valores, missão e identidade da empresa" icon={Heart} />
         <div className="flex flex-col items-center justify-center py-20 space-y-4">
           <Sparkles className="h-12 w-12 text-muted-foreground/40" />
           <p className="text-muted-foreground">A cultura da empresa ainda não foi configurada.</p>
@@ -109,10 +109,11 @@ export default function CulturePage() {
 
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Cultura"
         description="Valores, missão e identidade da empresa"
-        action={isAdmin ? <Button variant="outline" size="sm" onClick={() => setMsgOpen(true)}><Pencil className="mr-2 h-4 w-4" />Editar cultura</Button> : undefined}
+        icon={Heart}
+        action={isAdmin ? <Button variant="outline" size="sm" onClick={() => setMsgOpen(true)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20"><Pencil className="mr-2 h-4 w-4" />Editar cultura</Button> : undefined}
       />
 
       <div className="space-y-8">
