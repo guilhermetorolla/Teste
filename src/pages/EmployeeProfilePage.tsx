@@ -2,19 +2,23 @@ import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { GradientHeader } from "@/components/shared/GradientHeader";
+import { EditProfileDialog } from "@/components/shared/EditProfileDialog";
 import { useEmployee } from "@/hooks/api/useEmployees";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Coins, MessageSquare, Calendar, Mail, Building2,
-  Award, TrendingUp, ArrowLeft, Star, Users,
+  Award, TrendingUp, ArrowLeft, Star, Users, Pencil,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useQueryClient } from "@tanstack/react-query";
+import { employeeKeys } from "@/hooks/api/useEmployees";
 
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
