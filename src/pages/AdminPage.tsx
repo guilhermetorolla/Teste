@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { ALL_PERMISSIONS, PERMISSION_GROUPS, type PermissionProfile } from "@/data/permissionTypes";
-import { Shield, Users, Plus, Pencil, Trash2, ChevronDown, ChevronUp, Check } from "lucide-react";
+import { Shield, Users, Plus, Pencil, Trash2, ChevronDown, ChevronUp, Check, Palette } from "lucide-react";
+import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,14 +106,25 @@ export default function AdminPage() {
     <AppLayout>
       <PageHeader
         title="Administração"
-        description="Gerencie perfis de permissão e controle de acesso"
+        description="Gerencie permissões, identidade visual e configurações do sistema"
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <KpiCard title="Perfis criados" value={profiles.length} icon={Shield} />
-        <KpiCard title="Permissões disponíveis" value={ALL_PERMISSIONS.length} icon={Check} />
-        <KpiCard title="Grupos" value={PERMISSION_GROUPS.length} icon={Users} />
-      </div>
+      <Tabs defaultValue="permissions" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="permissions" className="gap-1.5">
+            <Shield className="w-3.5 h-3.5" /> Perfis & Permissões
+          </TabsTrigger>
+          <TabsTrigger value="branding" className="gap-1.5">
+            <Palette className="w-3.5 h-3.5" /> White Label
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="permissions" className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <KpiCard title="Perfis criados" value={profiles.length} icon={Shield} />
+            <KpiCard title="Permissões disponíveis" value={ALL_PERMISSIONS.length} icon={Check} />
+            <KpiCard title="Grupos" value={PERMISSION_GROUPS.length} icon={Users} />
+          </div>
 
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-foreground">Perfis de Permissão</h2>
