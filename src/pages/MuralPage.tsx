@@ -393,7 +393,7 @@ function CelebrationOverlay() {
             ))}
           </div>
           {/* Speech bubble - appears after landing */}
-          <div className="absolute -top-24 -left-20 bg-white rounded-3xl px-8 py-4 shadow-2xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+          <div className="absolute -top-8 left-4 bg-white rounded-3xl px-8 py-4 shadow-2xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
             <p className="text-3xl font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
             <div className="absolute bottom-[-8px] right-12 w-4 h-4 bg-white rotate-45 border-r border-b border-white/20" />
           </div>
