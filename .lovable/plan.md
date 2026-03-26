@@ -1,53 +1,45 @@
 
 
-# Painel do Líder — Plano de implementação
+# Redesign do Painel do Lider — Visual Ibiunet
 
-## Visão geral
+## O que muda
 
-Criar uma página completa em `src/pages/LeaderPanelPage.tsx` que substitui o placeholder atual, oferecendo ao líder uma visão consolidada do seu departamento com KPIs, lista da equipe e envio rápido de feedback.
+Transformar o painel atual (funcional mas generico) em uma pagina com a identidade visual Ibiunet: gradientes brand (azul escuro para azul claro), cards com glass effect, icones com fundo gradiente, tipografia mais expressiva, e micro-interacoes que seguem o padrao do Dashboard e Ranking.
 
-## Estrutura da página
+## Alteracoes em `src/pages/LeaderPanelPage.tsx`
 
-```text
-┌──────────────────────────────────────────────────┐
-│  PageHeader: "Painel do Líder" + nome do dept.   │
-├──────────────────────────────────────────────────┤
-│  KPI Cards (4 colunas)                           │
-│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐            │
-│  │Membros│ │Feedb.│ │Moedas│ │Ranking│           │
-│  │ativos │ │mês   │ │time  │ │dept.  │           │
-│  └──────┘ └──────┘ └──────┘ └──────┘            │
-├──────────────────────────────────────────────────┤
-│  2 colunas: Equipe (2/3) │ Feedback rápido (1/3) │
-│  ┌─────────────────────┐ │ ┌──────────────────┐  │
-│  │ Busca + lista cards │ │ │ Select destinat. │  │
-│  │ Avatar, nome, cargo │ │ │ Select tipo      │  │
-│  │ pontos, feedbacks   │ │ │ Textarea msg     │  │
-│  │ badge status        │ │ │ Input moedas     │  │
-│  └─────────────────────┘ │ │ Botão Enviar     │  │
-│                          │ └──────────────────┘  │
-└──────────────────────────────────────────────────┘
-```
+### Header
+- Substituir o PageHeader simples por um header com gradiente brand (`bg-gradient-brand`) incluindo saudacao personalizada ao lider, nome do departamento em destaque e um icone decorativo
 
-## Alterações por arquivo
+### KPI Cards
+- Cada card com gradiente unico (brand, gold, celebration, e um accent)
+- Icones com fundo translucido arredondado
+- Animacao de entrada escalonada (fade-in + scale-in com delay)
+- Variantes visuais mais ricas que as atuais
 
-### 1. `src/pages/LeaderPanelPage.tsx` (novo)
-- Usar `useAuth()` para obter `user.departmentId`
-- Usar `useEmployees()` filtrando por departamento do líder
-- Usar `useFeedbackStore()` para KPIs e envio rápido
-- Usar `useDepartments()` para nome/info do departamento
-- **KPIs**: membros ativos, feedbacks do mês, moedas acumuladas do time, posição do dept. no ranking
-- **Lista da equipe**: cards com avatar, nome, cargo, pontos recebidos, nº de feedbacks, status badge; campo de busca
-- **Feedback rápido**: formulário lateral com select de membro, tipo de feedback, mensagem, moedas, botão enviar (chama `addFeedback`)
-- Responsivo: em mobile, layout empilhado (equipe acima, form abaixo)
+### Team Cards
+- Borda esquerda colorida por status (accent para ativo, muted para inativo)
+- Hover com elevacao + brilho sutil na borda
+- Avatar com ring colorido (primary para ativos)
+- Barra de progresso mini mostrando pontos relativos ao top do time
+- Animacao de entrada escalonada nos cards
 
-### 2. `src/App.tsx`
-- Importar `LeaderPanelPage` e substituir a rota `/lider` que usa `PlaceholderPage`
+### Feedback Rapido
+- Card lateral com gradiente sutil no header (bg-gradient-brand no topo)
+- Icone Send animado
+- Botao com gradiente brand ao inves de cor solida
+- Borda com glow effect no hover
 
-## Detalhes técnicos
-- Reutilizar `KpiCard`, `PageHeader`, `AppLayout` existentes
-- Formulário de feedback rápido usa os mesmos tipos e lógica do `NewFeedbackDialog`
-- Filtro de equipe: `employees.filter(e => e.departmentId === user.departmentId)`
-- KPI "feedbacks do mês": filtrar por `createdAt` no mês corrente
-- Toast de sucesso ao enviar feedback
+### Empty State
+- Ilustracao com o estilo Ibiunet (icone grande com gradiente + texto motivacional)
+
+### Responsividade
+- Manter layout empilhado no mobile
+- Cards de equipe em coluna unica no mobile
+
+## Detalhes tecnicos
+- Usar classes utilitarias ja existentes: `bg-gradient-brand`, `bg-gradient-gold`, `bg-gradient-celebration`, `shadow-brand`, `shadow-gold`, `glass`
+- Animacoes via classes Tailwind: `animate-fade-in`, `animate-scale-in` com `animation-delay` inline
+- Nenhum arquivo novo necessario, apenas reescrever `LeaderPanelPage.tsx`
+- Toda logica de dados permanece inalterada
 
