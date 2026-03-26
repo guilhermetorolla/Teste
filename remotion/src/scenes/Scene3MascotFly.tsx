@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Sequence, Img, staticFile } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Sequence, Video, staticFile } from "remotion";
 import { loadFont } from "@remotion/google-fonts/PlusJakartaSans";
 
 const { fontFamily } = loadFont("normal", { weights: ["400", "600", "700", "800"], subsets: ["latin"] });
@@ -148,7 +148,7 @@ export const Scene3MascotFly: React.FC = () => {
         opacity: mascotOpacity,
         transformOrigin: "center center",
       }}>
-        <Img src={staticFile("images/mascot.png")} style={{
+        <Video src={staticFile("images/paruru.mp4")} muted style={{
           width: 320, height: 320,
           objectFit: "contain" as const,
         }} />
