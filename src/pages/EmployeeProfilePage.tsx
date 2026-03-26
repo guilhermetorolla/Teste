@@ -217,6 +217,18 @@ export default function EmployeeProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      {employee && canEdit && (
+        <EditProfileDialog
+          employee={employee}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onSave={(updated) => {
+            queryClient.setQueryData(employeeKeys.detail(employee.id), { ...employee, ...updated });
+            queryClient.invalidateQueries({ queryKey: employeeKeys.list() });
+          }}
+        />
+      )}
     </AppLayout>
   );
 }
