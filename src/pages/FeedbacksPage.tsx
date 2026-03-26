@@ -119,13 +119,22 @@ export default function FeedbacksPage() {
     }
 
     // Approved — publish feedback and credit coins
-    addFeedback({
+    const newFb = addFeedback({
       fromId: user.id,
       fromName: user.name,
       fromAvatar: fromAvatar,
       fromDepartment: fromDepartment,
       ...data,
     });
+
+    // Notify recipient
+    addNotification({
+      type: "feedback_received",
+      title: `🎉 Novo reconhecimento de ${user.name}!`,
+      message: `"${data.title}" — +${data.coins} coins para você!`,
+      link: "/feedbacks",
+    });
+
     toast({ title: "Feedback enviado!", description: `+${data.coins} coins para ${data.toName}` });
   }
 
