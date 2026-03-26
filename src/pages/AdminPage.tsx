@@ -279,6 +279,13 @@ export default function AdminPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+        </TabsContent>
+
+        <TabsContent value="branding">
+          <BrandingSettings />
+        </TabsContent>
+      </Tabs>
     </AppLayout>
   );
 }
