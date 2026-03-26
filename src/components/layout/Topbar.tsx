@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from "react";
 import { Bell, Plus, Search, LogOut, Menu, Sun, Moon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,23 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } = useNotificationStore();
   const { dark, toggle: toggleTheme } = useTheme();
 
+  const [visible, setVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const container = document.querySelector("main");
+    if (!container) return;
+
+    const handleScroll = () => {
+      const currentY = container.scrollTop;
+      setVisible(currentY <= 10 || currentY < lastScrollY.current);
+      lastScrollY.current = currentY;
+    };
+
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const handleLogout = () => {
     logout();
     navigate("/login", { replace: true });
@@ -37,7 +55,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   };
 
   return (
-    <header className="h-14 border-b border-border bg-background/95 backdrop-blur-sm flex items-center gap-3 px-4 sticky top-0 z-10">
+    <header className={`h-14 border-b border-border bg-background/95 backdrop-blur-sm flex items-center gap-3 px-4 sticky top-0 z-10 transition-transform duration-300 ${visible ? "translate-y-0" : "-translate-y-full"}`}>
       <button onClick={onToggleSidebar} className="md:hidden w-8 h-8 flex items-center justify-center rounded-lg hover:bg-muted">
         <Menu className="w-5 h-5 text-muted-foreground" />
       </button>
