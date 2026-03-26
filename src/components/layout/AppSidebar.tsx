@@ -3,24 +3,26 @@ import {
   LayoutDashboard, Users, Building2, Heart, MessageSquare,
   CheckCircle, Trophy, Tv, Settings, ChevronLeft, UserCog
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { usePermissionStore } from "@/hooks/usePermissionStore";
 
-const menuItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
-  { label: "Colaboradores", icon: Users, path: "/colaboradores" },
-  { label: "Departamentos", icon: Building2, path: "/departamentos" },
-  { label: "Cultura", icon: Heart, path: "/cultura" },
-  { label: "Feedbacks", icon: MessageSquare, path: "/feedbacks" },
-  { label: "Aprovações", icon: CheckCircle, path: "/aprovacoes" },
-  { label: "Ranking", icon: Trophy, path: "/ranking" },
-  { label: "Mural", icon: Tv, path: "/mural" },
+const allMenuItems = [
+  { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", permission: "view_dashboard" },
+  { label: "Colaboradores", icon: Users, path: "/colaboradores", permission: "view_employees" },
+  { label: "Departamentos", icon: Building2, path: "/departamentos", permission: "view_departments" },
+  { label: "Cultura", icon: Heart, path: "/cultura", permission: "view_culture" },
+  { label: "Feedbacks", icon: MessageSquare, path: "/feedbacks", permission: "view_feedbacks" },
+  { label: "Aprovações", icon: CheckCircle, path: "/aprovacoes", permission: "view_approvals" },
+  { label: "Ranking", icon: Trophy, path: "/ranking", permission: "view_ranking" },
+  { label: "Mural", icon: Tv, path: "/mural", permission: "view_mural" },
 ];
 
-const leaderItems = [
-  { label: "Painel do Líder", icon: UserCog, path: "/lider" },
+const allLeaderItems = [
+  { label: "Painel do Líder", icon: UserCog, path: "/lider", permission: "view_leader_panel" },
 ];
 
-const adminItems = [
-  { label: "Administração", icon: Settings, path: "/admin" },
+const allAdminItems = [
+  { label: "Administração", icon: Settings, path: "/admin", permission: "view_admin" },
 ];
 
 interface AppSidebarProps {
@@ -30,8 +32,15 @@ interface AppSidebarProps {
 
 export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const location = useLocation();
+  const { user } = useAuth();
+  const { hasPermission } = usePermissionStore();
 
-  const NavItem = ({ item }: { item: typeof menuItems[0] }) => {
+  const userId = user?.id ?? "";
+  const menuItems = allMenuItems.filter((item) => hasPermission(userId, item.permission));
+  const leaderItems = allLeaderItems.filter((item) => hasPermission(userId, item.permission));
+  const adminItems = allAdminItems.filter((item) => hasPermission(userId, item.permission));
+
+  const NavItem = ({ item }: { item: typeof allMenuItems[0] }) => {
     const active = location.pathname === item.path || location.pathname.startsWith(item.path + "/");
     return (
       <Link

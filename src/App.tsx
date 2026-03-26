@@ -15,6 +15,7 @@ import RankingPage from "./pages/RankingPage";
 import MuralPage from "./pages/MuralPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import PublicFormPage from "./pages/PublicFormPage";
+import AdminPage from "./pages/AdminPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,7 +47,7 @@ const App = () => (
               <Route path="/ranking" element={<RankingPage />} />
               <Route path="/mural" element={<MuralPage />} />
               <Route path="/lider" element={<PlaceholderPage title="Painel do Líder" description="Gestão da equipe" />} />
-              <Route path="/admin" element={<PlaceholderPage title="Administração" description="Configurações do sistema" />} />
+              <Route path="/admin" element={<AdminPage />} />
             </Route>
 
             {/* Rota pública — sem autenticação */}
