@@ -373,6 +373,7 @@ function CelebrationOverlay() {
               className="w-40 h-40 lg:w-52 lg:h-52 object-contain"
               style={{
                 filter: "drop-shadow(0 0 25px hsla(var(--accent), 0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4))",
+                mixBlendMode: "screen",
               }}
             />
           </div>
