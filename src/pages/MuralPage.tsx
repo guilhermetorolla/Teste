@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import mascotImg from "@/assets/mascot.png";
+import { Mascot3D } from "@/components/mural/Mascot3D";
 
 export default function MuralPage() {
   const { feedbacks } = useFeedbackStore();
