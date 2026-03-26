@@ -7,6 +7,7 @@
 export interface FormToken {
   token: string;
   employeeName?: string;
+  profileId?: string;
   createdAt: string;
   usedAt?: string;
   expired: boolean;
@@ -26,10 +27,11 @@ function saveTokens(tokens: FormToken[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens));
 }
 
-export function createFormToken(employeeName?: string): FormToken {
+export function createFormToken(employeeName?: string, profileId?: string): FormToken {
   const token: FormToken = {
     token: crypto.randomUUID(),
     employeeName,
+    profileId,
     createdAt: new Date().toISOString(),
     expired: false,
   };
