@@ -11,7 +11,7 @@ import {
   PartyPopper, Star, TrendingUp, Award, Crown, ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import mascotImg from "@/assets/mascot.png";
+const mascotVideo = "/videos/paruru.mp4";
 
 export default function MuralPage() {
   const { feedbacks } = useFeedbackStore();
@@ -364,9 +364,17 @@ function CelebrationOverlay() {
         <div className="relative" style={{ animation: "mascotHover 2s 2s ease-in-out infinite" }}>
           {/* Wing flap wrapper */}
           <div style={{ animation: "mascotWingFlap 0.3s ease-in-out 8" }}>
-            <img src={mascotImg} alt="Mascote" className="w-40 h-40 lg:w-52 lg:h-52 object-contain" style={{
-              filter: "drop-shadow(0 0 25px hsla(var(--accent), 0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4))",
-            }} />
+            <video
+              src={mascotVideo}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-40 h-40 lg:w-52 lg:h-52 object-contain"
+              style={{
+                filter: "drop-shadow(0 0 25px hsla(var(--accent), 0.5)) drop-shadow(0 10px 30px rgba(0,0,0,0.4))",
+              }}
+            />
           </div>
           {/* Speed lines during flight */}
           <div className="absolute top-1/2 -left-16 pointer-events-none" style={{ animation: "mascotSpeedLines 1.2s 0.2s ease-out both" }}>
