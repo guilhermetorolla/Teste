@@ -286,6 +286,10 @@ export default function AdminPage() {
 
         </TabsContent>
 
+        <TabsContent value="modules">
+          <ModuleSettings />
+        </TabsContent>
+
         <TabsContent value="branding">
           <BrandingSettings />
         </TabsContent>
