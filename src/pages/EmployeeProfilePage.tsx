@@ -1,4 +1,5 @@
 import { useState } from "react";
+import coverBrand from "@/assets/cover-brand.png";
 import { useParams, Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { GradientHeader } from "@/components/shared/GradientHeader";
