@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import mascotImg from "@/assets/mascot.png";
 
 export default function MuralPage() {
+  const navigate = useNavigate();
   const { feedbacks } = useFeedbackStore();
   const { config, updateConfig, filteredFeedbacks, newFeedback, automationEvents } = useMuralStore(feedbacks);
 
