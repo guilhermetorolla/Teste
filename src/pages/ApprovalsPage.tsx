@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -55,63 +55,38 @@ export default function ApprovalsPage() {
 
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Central de Aprovações"
         description="Gerencie e modere todo o conteúdo da plataforma"
+        icon={Shield}
       />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 group hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 rounded-full -translate-y-6 translate-x-6" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-primary" />
+        {[
+          { title: "Total", value: stats.total, sub: "conteúdos analisados", gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: Shield },
+          { title: "Aprovados", value: stats.approved, sub: `${stats.approvalRate}% taxa`, gradient: "bg-gradient-celebration", shadow: "shadow-brand", icon: ShieldCheck },
+          { title: "Em revisão", value: stats.review, sub: stats.review > 0 ? "ação necessária" : "tudo em dia", gradient: "bg-gradient-gold", shadow: "shadow-gold", icon: Clock },
+          { title: "Bloqueados", value: stats.blocked + stats.rejected, sub: `${stats.blocked} auto · ${stats.rejected} manual`, gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: ShieldX },
+        ].map((kpi, i) => (
+          <div
+            key={kpi.title}
+            className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground animate-scale-in relative overflow-hidden group`}
+            style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+          >
+            <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-semibold uppercase tracking-wider opacity-80">{kpi.title}</p>
+                <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
+                  <kpi.icon className="w-4 h-4" />
+                </div>
+              </div>
+              <p className="text-3xl font-extrabold tracking-tight">{kpi.value}</p>
+              <p className="text-xs opacity-70 mt-1">{kpi.sub}</p>
             </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Total</span>
           </div>
-          <p className="text-3xl font-bold text-foreground">{stats.total}</p>
-          <p className="text-xs text-muted-foreground mt-1">conteúdos analisados</p>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 group hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/5 rounded-full -translate-y-6 translate-x-6" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-emerald-500" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Aprovados</span>
-          </div>
-          <p className="text-3xl font-bold text-foreground">{stats.approved}</p>
-          <div className="flex items-center gap-1 mt-1">
-            <TrendingUp className="w-3 h-3 text-emerald-500" />
-            <p className="text-xs text-emerald-500 font-medium">{stats.approvalRate}% taxa</p>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 group hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-amber-500/5 rounded-full -translate-y-6 translate-x-6" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-amber-500" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Em revisão</span>
-          </div>
-          <p className="text-3xl font-bold text-foreground">{stats.review}</p>
-          <p className="text-xs text-amber-500 font-medium mt-1">{stats.review > 0 ? "ação necessária" : "tudo em dia"}</p>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 group hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-destructive/5 rounded-full -translate-y-6 translate-x-6" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center">
-              <ShieldX className="w-5 h-5 text-destructive" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Bloqueados</span>
-          </div>
-          <p className="text-3xl font-bold text-foreground">{stats.blocked + stats.rejected}</p>
-          <p className="text-xs text-muted-foreground mt-1">{stats.blocked} auto · {stats.rejected} manual</p>
-        </div>
+        ))}
       </div>
 
       {isEmpty ? (

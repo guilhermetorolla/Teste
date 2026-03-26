@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RankingUserDialog } from "@/components/ranking/RankingUserDialog";
@@ -121,65 +121,38 @@ export default function RankingPage() {
 
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Ranking"
         description="Gamificação e reconhecimento dos colaboradores"
+        icon={Trophy}
       />
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-full -translate-y-8 translate-x-8" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
-              <Coins className="w-5 h-5 text-accent" />
+        {[
+          { title: "Coins", value: totalCoins.toLocaleString("pt-BR"), sub: "distribuídas no total", gradient: "bg-gradient-gold", shadow: "shadow-gold", icon: Coins },
+          { title: "Participantes", value: ranking.filter((u) => u.coins > 0).length, sub: "com coins recebidas", gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: Users },
+          { title: "Mais engajado", value: topSender?.name ?? "—", sub: topSender ? `${topSender.count} envios` : "", gradient: "bg-gradient-celebration", shadow: "shadow-brand", icon: Send },
+          { title: "Feedbacks", value: feedbacks.length, sub: "enviados na plataforma", gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: Trophy },
+        ].map((kpi, i) => (
+          <div
+            key={kpi.title}
+            className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground animate-scale-in relative overflow-hidden group`}
+            style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+          >
+            <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-semibold uppercase tracking-wider opacity-80">{kpi.title}</p>
+                <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
+                  <kpi.icon className="w-4 h-4" />
+                </div>
+              </div>
+              <p className="text-2xl font-extrabold tracking-tight truncate">{kpi.value}</p>
+              <p className="text-xs opacity-70 mt-1">{kpi.sub}</p>
             </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Coins</span>
           </div>
-          <p className="text-3xl font-bold text-foreground">{totalCoins.toLocaleString("pt-BR")}</p>
-          <p className="text-xs text-muted-foreground mt-1">distribuídas no total</p>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-8 translate-x-8" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Participantes</span>
-          </div>
-          <p className="text-3xl font-bold text-foreground">{ranking.filter((u) => u.coins > 0).length}</p>
-          <p className="text-xs text-muted-foreground mt-1">com coins recebidas</p>
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -translate-y-8 translate-x-8" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <Send className="w-5 h-5 text-emerald-500" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Mais engajado</span>
-          </div>
-          <p className="text-lg font-bold text-foreground truncate">{topSender?.name ?? "—"}</p>
-          {topSender && (
-            <div className="flex items-center gap-1 mt-1">
-              <Flame className="w-3 h-3 text-emerald-500" />
-              <p className="text-xs text-emerald-500 font-medium">{topSender.count} envios</p>
-            </div>
-          )}
-        </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 hover:shadow-lg transition-all">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-8 translate-x-8" />
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Trophy className="w-5 h-5 text-primary" />
-            </div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Feedbacks</span>
-          </div>
-          <p className="text-3xl font-bold text-foreground">{feedbacks.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">enviados na plataforma</p>
-        </div>
+        ))}
       </div>
 
       {isEmpty ? (

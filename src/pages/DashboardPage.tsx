@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { KpiCard } from "@/components/shared/KpiCard";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useCultureStore } from "@/hooks/useCultureStore";
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FEEDBACK_TYPES } from "@/data/feedbackTypes";
+import { LayoutDashboard } from "lucide-react";
 
 export default function DashboardPage() {
   const { feedbacks, wallet } = useFeedbackStore();
@@ -62,19 +62,51 @@ export default function DashboardPage() {
     URL.revokeObjectURL(url);
   };
 
+  const kpis = [
+    { title: "Moedas Distribuídas", value: totalCoins.toLocaleString("pt-BR"), gradient: "bg-gradient-gold", shadow: "shadow-gold", sub: `${feedbacks.length} feedbacks` },
+    { title: "Reconhecimentos", value: feedbacks.length, gradient: "bg-gradient-celebration", shadow: "shadow-brand", sub: "total geral" },
+    { title: "Colaboradores Ativos", value: activeEmployees, gradient: "bg-gradient-brand", shadow: "shadow-brand", sub: `de ${employees.length} total` },
+    { title: "Valor Mais Praticado", value: topValue?.title ?? "—", gradient: "bg-gradient-brand", shadow: "shadow-brand", sub: topValue ? `${topValue.count} menções` : "" },
+  ];
+  const kpiIcons = [Coins, MessageSquare, Users, Heart];
+
   return (
     <AppLayout>
-      <PageHeader title="Dashboard" description="Visão geral do engajamento e reconhecimento" action={
-        <Button variant="outline" size="sm" onClick={exportCSV} className="gap-1.5">
-          <Download className="w-3.5 h-3.5" /> Exportar CSV
-        </Button>
-      } />
+      <GradientHeader
+        title="Dashboard"
+        description="Visão geral do engajamento e reconhecimento"
+        icon={LayoutDashboard}
+        action={
+          <Button variant="outline" size="sm" onClick={exportCSV} className="gap-1.5 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20">
+            <Download className="w-3.5 h-3.5" /> Exportar CSV
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <KpiCard title="Moedas Distribuídas" value={totalCoins} icon={Coins} variant="gold" change={`${feedbacks.length} feedbacks`} changeType="positive" />
-        <KpiCard title="Reconhecimentos" value={feedbacks.length} icon={MessageSquare} change="total geral" changeType="neutral" />
-        <KpiCard title="Colaboradores Ativos" value={activeEmployees} icon={Users} change={`de ${employees.length} total`} changeType="neutral" />
-        <KpiCard title="Valor Mais Praticado" value={topValue?.title ?? "—"} icon={Heart} variant="brand" change={topValue ? `${topValue.count} menções` : ""} changeType="positive" />
+      {/* KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {kpis.map((kpi, i) => {
+          const Icon = kpiIcons[i];
+          return (
+            <div
+              key={kpi.title}
+              className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground animate-scale-in relative overflow-hidden group`}
+              style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+            >
+              <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider opacity-80">{kpi.title}</p>
+                  <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                </div>
+                <p className="text-3xl font-extrabold tracking-tight">{kpi.value}</p>
+                <p className="text-xs opacity-70 mt-1">{kpi.sub}</p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -86,10 +118,10 @@ export default function DashboardPage() {
           </div>
           {recentFeedbacks.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {recentFeedbacks.map((fb) => {
+              {recentFeedbacks.map((fb, i) => {
                 const typeInfo = FEEDBACK_TYPES.find((t) => t.value === fb.type);
                 return (
-                  <div key={fb.id} className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-md transition-all">
+                  <div key={fb.id} className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-lg hover:border-accent/30 transition-all animate-fade-in" style={{ animationDelay: `${300 + i * 80}ms`, animationFillMode: "backwards" }}>
                     <div className="bg-gradient-brand p-3 flex items-center gap-3">
                       <img src={fb.toAvatar} alt={fb.toName} className="w-9 h-9 rounded-full border-2 border-primary-foreground/30" />
                       <div className="min-w-0 flex-1">
@@ -128,18 +160,18 @@ export default function DashboardPage() {
         </div>
 
         {/* Ranking sidebar */}
-        <div>
+        <div className="animate-fade-in" style={{ animationDelay: "400ms", animationFillMode: "backwards" }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-foreground">Ranking</h2>
             <Link to="/ranking" className="text-sm text-primary font-medium hover:underline flex items-center gap-1">Completo <ArrowRight className="w-3.5 h-3.5" /></Link>
           </div>
           <div className="bg-card border border-border rounded-xl p-4 space-y-3">
             {ranking.length > 0 ? ranking.map((u) => (
-              <div key={u.id} className="flex items-center gap-3">
-                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  u.position === 1 ? "bg-amber-100 text-amber-700" :
-                  u.position === 2 ? "bg-slate-100 text-slate-600" :
-                  u.position === 3 ? "bg-orange-100 text-orange-700" :
+              <div key={u.id} className="flex items-center gap-3 hover:bg-muted/50 rounded-lg p-1.5 transition-colors">
+                <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black ${
+                  u.position === 1 ? "bg-gradient-gold text-primary-foreground" :
+                  u.position === 2 ? "bg-slate-200 text-slate-600" :
+                  u.position === 3 ? "bg-gradient-brand text-primary-foreground" :
                   "bg-muted text-muted-foreground"
                 }`}>{u.position}</span>
                 <img src={u.avatar} alt="" className="w-7 h-7 rounded-full" />
@@ -155,9 +187,9 @@ export default function DashboardPage() {
 
       {/* Quick actions */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-        <Link to="/colaboradores" className="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-primary/20 transition-all group">
+        <Link to="/colaboradores" className="bg-card border border-border rounded-xl p-5 hover:shadow-lg hover:border-accent/30 hover:-translate-y-0.5 transition-all group animate-fade-in" style={{ animationDelay: "500ms", animationFillMode: "backwards" }}>
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-light flex items-center justify-center"><Users className="w-5 h-5 text-primary" /></div>
+            <div className="w-10 h-10 rounded-lg bg-gradient-brand flex items-center justify-center shadow-brand"><Users className="w-5 h-5 text-primary-foreground" /></div>
             <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">Colaboradores em Destaque</h3>
           </div>
           <div className="space-y-2">
@@ -171,18 +203,18 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        <Link to="/feedbacks" className="bg-gradient-brand rounded-xl p-5 hover:opacity-95 transition-opacity group shadow-brand">
+        <Link to="/feedbacks" className="bg-gradient-celebration rounded-xl p-5 hover:opacity-95 transition-all group shadow-brand hover:-translate-y-0.5 animate-fade-in" style={{ animationDelay: "580ms", animationFillMode: "backwards" }}>
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-card/20 flex items-center justify-center"><MessageSquare className="w-5 h-5 text-primary-foreground" /></div>
+            <div className="w-10 h-10 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm"><MessageSquare className="w-5 h-5 text-primary-foreground" /></div>
             <h3 className="font-semibold text-primary-foreground">Novo Reconhecimento</h3>
           </div>
           <p className="text-sm text-primary-foreground/70">Reconheça um colega que fez a diferença. Distribua moedas e valorize a cultura.</p>
           <div className="flex items-center gap-1 mt-4 text-primary-foreground font-medium text-sm">Criar agora <ArrowRight className="w-4 h-4" /></div>
         </Link>
 
-        <Link to="/cultura" className="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-primary/20 transition-all group">
+        <Link to="/cultura" className="bg-card border border-border rounded-xl p-5 hover:shadow-lg hover:border-accent/30 hover:-translate-y-0.5 transition-all group animate-fade-in" style={{ animationDelay: "660ms", animationFillMode: "backwards" }}>
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-gold-light flex items-center justify-center"><TrendingUp className="w-5 h-5 text-accent" /></div>
+            <div className="w-10 h-10 rounded-lg bg-gradient-gold flex items-center justify-center shadow-gold"><TrendingUp className="w-5 h-5 text-primary-foreground" /></div>
             <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">Valores Mais Praticados</h3>
           </div>
           <div className="space-y-2">

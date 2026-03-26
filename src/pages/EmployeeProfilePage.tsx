@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { useEmployee } from "@/hooks/api/useEmployees";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Coins, MessageSquare, Calendar, Mail, Building2,
-  Award, TrendingUp, ArrowLeft, Star,
+  Award, TrendingUp, ArrowLeft, Star, Users,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -41,7 +41,7 @@ export default function EmployeeProfilePage() {
   if (!employee) {
     return (
       <AppLayout>
-        <PageHeader title="Colaborador não encontrado" description="" />
+        <GradientHeader title="Colaborador não encontrado" description="" icon={Users} />
         <Link to="/colaboradores">
           <Button variant="outline" size="sm"><ArrowLeft className="w-4 h-4 mr-1" /> Voltar</Button>
         </Link>
@@ -68,13 +68,16 @@ export default function EmployeeProfilePage() {
       </Link>
 
       {/* Profile header */}
-      <Card className="mb-6">
+      <Card className="mb-6 overflow-hidden">
+        <div className="bg-gradient-brand h-24 relative">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
+        </div>
         <CardContent className="p-6">
-          <div className="flex flex-col sm:flex-row items-start gap-5">
+          <div className="flex flex-col sm:flex-row items-start gap-5 -mt-10 relative z-10">
             <img
               src={employee.avatar}
               alt={employee.name}
-              className="w-20 h-20 rounded-2xl border-2 border-primary/20"
+              className="w-20 h-20 rounded-2xl border-4 border-card shadow-lg"
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between flex-wrap gap-2">
@@ -103,34 +106,27 @@ export default function EmployeeProfilePage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <Card>
-          <CardContent className="p-4 text-center">
-            <Coins className="w-5 h-5 mx-auto mb-1 text-accent" />
-            <p className="text-2xl font-bold text-foreground">{wallet.balance}</p>
-            <p className="text-xs text-muted-foreground">Moedas</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <TrendingUp className="w-5 h-5 mx-auto mb-1 text-primary" />
-            <p className="text-2xl font-bold text-foreground">{employee.points}</p>
-            <p className="text-xs text-muted-foreground">Pontos</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <MessageSquare className="w-5 h-5 mx-auto mb-1 text-green-500" />
-            <p className="text-2xl font-bold text-foreground">{receivedFeedbacks.length}</p>
-            <p className="text-xs text-muted-foreground">Recebidos</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <MessageSquare className="w-5 h-5 mx-auto mb-1 text-blue-500" />
-            <p className="text-2xl font-bold text-foreground">{sentFeedbacks.length}</p>
-            <p className="text-xs text-muted-foreground">Enviados</p>
-          </CardContent>
-        </Card>
+        {[
+          { title: "Moedas", value: wallet.balance, gradient: "bg-gradient-gold", shadow: "shadow-gold", icon: Coins },
+          { title: "Pontos", value: employee.points, gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: TrendingUp },
+          { title: "Recebidos", value: receivedFeedbacks.length, gradient: "bg-gradient-celebration", shadow: "shadow-brand", icon: MessageSquare },
+          { title: "Enviados", value: sentFeedbacks.length, gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: MessageSquare },
+        ].map((kpi, i) => (
+          <div
+            key={kpi.title}
+            className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground text-center animate-scale-in relative overflow-hidden group`}
+            style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+          >
+            <div className="absolute -bottom-4 -right-4 w-16 h-16 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+            <div className="relative z-10">
+              <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm mx-auto mb-2">
+                <kpi.icon className="w-4 h-4" />
+              </div>
+              <p className="text-2xl font-extrabold">{kpi.value}</p>
+              <p className="text-xs opacity-70 mt-0.5">{kpi.title}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Badges */}
