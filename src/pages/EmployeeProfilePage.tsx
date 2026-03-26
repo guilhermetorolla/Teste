@@ -25,6 +25,11 @@ export default function EmployeeProfilePage() {
   const { data: employee, isLoading } = useEmployee(id);
   const { feedbacks, getWalletForUser } = useFeedbackStore();
   const { getProfileForUser } = usePermissionStore();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
+
+  const canEdit = user?.id === id || user?.role === "ADMIN";
 
   if (isLoading) {
     return (
