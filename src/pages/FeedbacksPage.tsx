@@ -10,6 +10,7 @@ import { FeedbackDetailDialog } from "@/components/feedbacks/FeedbackDetailDialo
 import { WalletDialog } from "@/components/feedbacks/WalletDialog";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useModerationStore } from "@/hooks/useModerationStore";
+import { useNotificationStore } from "@/hooks/useNotificationStore";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useAuth } from "@/hooks/useAuth";
 import { FEEDBACK_TYPES, type FeedbackEntry, type FeedbackType } from "@/data/feedbackTypes";
@@ -25,6 +26,7 @@ export default function FeedbacksPage() {
   const { data: employees = [] } = useEmployees();
   const { feedbacks, addFeedback, getWalletForUser } = useFeedbackStore();
   const { addEntry: addModerationEntry } = useModerationStore();
+  const { addNotification } = useNotificationStore();
   const { toast } = useToast();
 
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -117,13 +119,22 @@ export default function FeedbacksPage() {
     }
 
     // Approved — publish feedback and credit coins
-    addFeedback({
+    const newFb = addFeedback({
       fromId: user.id,
       fromName: user.name,
       fromAvatar: fromAvatar,
       fromDepartment: fromDepartment,
       ...data,
     });
+
+    // Notify recipient
+    addNotification({
+      type: "feedback_received",
+      title: `🎉 Novo reconhecimento de ${user.name}!`,
+      message: `"${data.title}" — +${data.coins} coins para você!`,
+      link: "/feedbacks",
+    });
+
     toast({ title: "Feedback enviado!", description: `+${data.coins} coins para ${data.toName}` });
   }
 
