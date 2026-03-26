@@ -61,6 +61,16 @@ export default function MuralPage() {
     }
   }, []);
 
+  const castToTV = useCallback(() => {
+    const muralUrl = `${window.location.origin}/mural`;
+    const newWindow = window.open(muralUrl, '_blank', 'noopener,noreferrer');
+    if (!newWindow) {
+      navigator.clipboard.writeText(muralUrl).then(() => {
+        alert(`Link copiado!\n\nAbra este link na TV:\n${muralUrl}`);
+      });
+    }
+  }, []);
+
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", handler);
