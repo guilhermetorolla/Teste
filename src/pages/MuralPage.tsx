@@ -5,6 +5,7 @@ import { MuralConfigDialog } from "@/components/mural/MuralConfigDialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { FEEDBACK_TYPES, type FeedbackEntry } from "@/data/feedbackTypes";
 import { playRecognitionChime, playApplause } from "@/lib/notificationSound";
+import { useAudioStore } from "@/hooks/useAudioStore";
 import {
   Coins, Heart, Settings, Maximize, Minimize, Trophy,
   Zap, Clock, MessageSquare, Sparkles, Volume2, VolumeX,
