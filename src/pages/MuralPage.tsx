@@ -9,8 +9,10 @@ import {
   Coins, Heart, Settings, Maximize, Minimize, Trophy,
   Zap, Clock, MessageSquare, Sparkles, Volume2, VolumeX,
   PartyPopper, Star, TrendingUp, Award, Crown, ArrowRight,
+  ArrowLeft, MonitorPlay,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 import mascotImg from "@/assets/mascot.png";
 
 export default function MuralPage() {
