@@ -412,9 +412,15 @@ function CelebrationOverlay() {
               }} />
             ))}
           </div>
-          {/* Audio bubble illustration - appears after landing */}
-          <div className="absolute -top-2 -left-24" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
-            <img src={audioBubbleImg} alt="Reproduzindo áudio" className="w-24 h-24 object-contain drop-shadow-lg" style={{ animation: "audioPulse 1.5s 2.5s ease-in-out infinite" }} />
+          {/* Audio waveform - appears after landing, right side */}
+          <div className="absolute top-6 -right-28 flex items-center gap-[3px] h-16" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+            {[0.4, 0.7, 0.3, 1, 0.5, 0.85, 0.35, 0.9, 0.45, 0.6, 0.25, 0.75, 0.5, 0.65, 0.3].map((h, i) => (
+              <div key={i} className="w-[3px] rounded-full bg-sky-400" style={{
+                height: `${h * 100}%`,
+                animation: `waveBar 0.8s ${i * 0.06}s ease-in-out infinite alternate`,
+                opacity: 0.7 + h * 0.3,
+              }} />
+            ))}
           </div>
           {/* Landing dust */}
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 pointer-events-none" style={{ animation: "landingDust 0.6s 1.6s ease-out both" }}>
