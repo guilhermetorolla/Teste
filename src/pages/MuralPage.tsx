@@ -122,6 +122,9 @@ export default function MuralPage() {
 
       {showCelebration && config.enableEffects && <CelebrationOverlay />}
 
+      {/* 3D Mascot — always visible, intensifies on celebration */}
+      <Mascot3D show={!isEmpty} />
+
       {/* Top bar */}
       <div className="relative z-20 flex items-center justify-between px-6 py-3 border-b border-white/5 bg-black/20 backdrop-blur-xl">
         <div className="flex items-center gap-3">
