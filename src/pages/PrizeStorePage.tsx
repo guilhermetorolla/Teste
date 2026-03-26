@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { usePrizeStore } from "@/hooks/usePrizeStore";
 import { useFeedbackStore } from "@/hooks/useFeedbackStore";
 import { useAuth } from "@/hooks/useAuth";
@@ -50,7 +50,7 @@ export default function PrizeStorePage() {
 
   return (
     <AppLayout>
-      <PageHeader title="Loja de Prêmios" description="Use suas moedas para resgatar prêmios e experiências" />
+      <GradientHeader title="Loja de Prêmios" description="Use suas moedas para resgatar prêmios e experiências" icon={Gift} />
 
       {/* Wallet banner */}
       <div className="bg-gradient-brand rounded-xl p-5 mb-6 flex items-center justify-between shadow-brand">

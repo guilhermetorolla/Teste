@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { KpiCard } from "@/components/shared/KpiCard";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -34,14 +33,12 @@ export default function FeedbacksPage() {
   const [walletOpen, setWalletOpen] = useState(false);
   const [tab, setTab] = useState<"all" | "received" | "sent">("all");
 
-  // Filters
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
 
   const myWallet = useMemo(() => getWalletForUser(user?.id ?? ""), [getWalletForUser, user?.id]);
 
-  // Stats
   const totalCoins = feedbacks.reduce((s, f) => s + f.coins, 0);
   const topReceiver = useMemo(() => {
     const map: Record<string, { name: string; coins: number }> = {};
@@ -60,7 +57,6 @@ export default function FeedbacksPage() {
     return Object.values(map).sort((a, b) => b.count - a.count)[0];
   }, [feedbacks]);
 
-  // Filter logic
   const filtered = useMemo(() => {
     let list = feedbacks;
     if (tab === "received") list = list.filter((f) => f.toId === user?.id);
@@ -92,10 +88,8 @@ export default function FeedbacksPage() {
     const fromDepartment = fromEmployee?.department ?? "Geral";
     const fullText = `${data.title} ${data.message}`;
 
-    // Run moderation (async — ready for AI agent swap)
     const moderationResult = await analyzeContent(fullText);
 
-    // Log moderation entry
     addModerationEntry({
       contentType: "feedback",
       contentId: `pending-${Date.now()}`,
@@ -110,15 +104,10 @@ export default function FeedbacksPage() {
 
     if (moderationResult.status === "blocked" || moderationResult.status === "review") {
       const msg = getModerationMessage(moderationResult.status);
-      toast({
-        title: "Conteúdo não aprovado",
-        description: msg,
-        variant: "destructive",
-      });
-      return; // Don't publish or credit coins
+      toast({ title: "Conteúdo não aprovado", description: msg, variant: "destructive" });
+      return;
     }
 
-    // Approved — publish feedback and credit coins
     const newFb = addFeedback({
       fromId: user.id,
       fromName: user.name,
@@ -127,7 +116,6 @@ export default function FeedbacksPage() {
       ...data,
     });
 
-    // Notify recipient
     addNotification({
       type: "feedback_received",
       title: `🎉 Novo reconhecimento de ${user.name}!`,
@@ -140,18 +128,27 @@ export default function FeedbacksPage() {
 
   const isEmpty = feedbacks.length === 0;
 
+  const kpis = [
+    { title: "Feedbacks Enviados", value: feedbacks.length, gradient: "bg-gradient-celebration", shadow: "shadow-brand", sub: `${filtered.length} visíveis` },
+    { title: "Coins Distribuídas", value: totalCoins.toLocaleString("pt-BR"), gradient: "bg-gradient-gold", shadow: "shadow-gold", sub: "total geral" },
+    { title: "Mais Reconhecido", value: topReceiver?.name ?? "—", gradient: "bg-gradient-brand", shadow: "shadow-brand", sub: topReceiver ? `${topReceiver.coins} coins` : "" },
+    { title: "Mais Engajado", value: topSender?.name ?? "—", gradient: "bg-gradient-brand", shadow: "shadow-brand", sub: topSender ? `${topSender.count} feedbacks` : "" },
+  ];
+  const kpiIcons = [MessageSquare, Coins, Trophy, Send];
+
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Feedbacks"
         description="Reconheça colegas e distribua coins"
+        icon={MessageSquare}
         action={
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setWalletOpen(true)} className="gap-2">
+            <Button variant="outline" onClick={() => setWalletOpen(true)} className="gap-2 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/20">
               <Wallet className="w-4 h-4" />
               <span className="font-bold">{myWallet.balance}</span> coins
             </Button>
-            <Button onClick={() => setNewDialogOpen(true)} className="gap-2">
+            <Button onClick={() => setNewDialogOpen(true)} className="gap-2 bg-primary-foreground/15 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/25">
               <Plus className="w-4 h-4" /> Novo feedback
             </Button>
           </div>
@@ -159,31 +156,48 @@ export default function FeedbacksPage() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <KpiCard title="Feedbacks Enviados" value={feedbacks.length} icon={MessageSquare} change={`${filtered.length} visíveis`} changeType="neutral" />
-        <KpiCard title="Coins Distribuídas" value={totalCoins} icon={Coins} variant="gold" change="total geral" changeType="neutral" />
-        <KpiCard title="Mais Reconhecido" value={topReceiver?.name ?? "—"} icon={Trophy} variant="brand" change={topReceiver ? `${topReceiver.coins} coins` : ""} changeType="positive" />
-        <KpiCard title="Mais Engajado" value={topSender?.name ?? "—"} icon={Send} change={topSender ? `${topSender.count} feedbacks` : ""} changeType="positive" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {kpis.map((kpi, i) => {
+          const Icon = kpiIcons[i];
+          return (
+            <div
+              key={kpi.title}
+              className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground animate-scale-in relative overflow-hidden group`}
+              style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+            >
+              <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider opacity-80">{kpi.title}</p>
+                  <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                </div>
+                <p className="text-2xl font-extrabold tracking-tight truncate">{kpi.value}</p>
+                <p className="text-xs opacity-70 mt-1">{kpi.sub}</p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {isEmpty ? (
-        /* Empty state */
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mb-4">
-            <MessageSquare className="w-8 h-8 text-accent" />
+        <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-brand flex items-center justify-center mb-4 shadow-brand">
+            <MessageSquare className="w-8 h-8 text-primary-foreground" />
           </div>
           <h3 className="text-lg font-semibold text-foreground mb-1">Nenhum feedback ainda</h3>
           <p className="text-sm text-muted-foreground mb-6 max-w-sm">
             Comece reconhecendo um colega! Envie coins e fortaleça a cultura de valorização.
           </p>
-          <Button onClick={() => setNewDialogOpen(true)} className="gap-2">
+          <Button onClick={() => setNewDialogOpen(true)} className="gap-2 bg-gradient-brand shadow-brand hover:opacity-90">
             <Send className="w-4 h-4" /> Enviar primeiro feedback
           </Button>
         </div>
       ) : (
         <>
           {/* Tabs & Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+          <div className="flex flex-col sm:flex-row gap-3 mb-4 animate-fade-in" style={{ animationDelay: "200ms", animationFillMode: "backwards" }}>
             <div className="flex bg-secondary rounded-lg p-1 gap-0.5">
               {([
                 { key: "all", label: "Todos", count: feedbacks.length },
@@ -223,18 +237,21 @@ export default function FeedbacksPage() {
 
           {/* List */}
           {filtered.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <Filter className="w-10 h-10 mx-auto mb-3 opacity-40" />
-              <p className="font-medium">Nenhum feedback encontrado</p>
-              <p className="text-sm mt-1">Tente ajustar os filtros.</p>
+            <div className="text-center py-16 animate-fade-in">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-brand mx-auto mb-4 flex items-center justify-center shadow-brand">
+                <Filter className="w-8 h-8 text-primary-foreground" />
+              </div>
+              <p className="font-medium text-foreground mb-1">Nenhum feedback encontrado</p>
+              <p className="text-sm text-muted-foreground">Tente ajustar os filtros.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filtered.map((fb) => {
+              {filtered.map((fb, i) => {
                 const typeInfo = FEEDBACK_TYPES.find((t) => t.value === fb.type);
                 return (
                   <button key={fb.id} onClick={() => setDetailFb(fb)}
-                    className="text-left rounded-xl border border-border bg-card overflow-hidden transition-all hover:shadow-md hover:border-primary/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    className="text-left rounded-xl border border-border bg-card overflow-hidden transition-all hover:shadow-lg hover:border-accent/30 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring animate-fade-in"
+                    style={{ animationDelay: `${300 + i * 50}ms`, animationFillMode: "backwards" }}>
                     <div className="bg-gradient-brand p-4 flex items-center gap-3">
                       <img src={fb.toAvatar} alt={fb.toName} className="w-11 h-11 rounded-full border-2 border-primary-foreground/30" />
                       <div className="min-w-0 flex-1">
@@ -249,12 +266,12 @@ export default function FeedbacksPage() {
                     <div className="p-4 space-y-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         {typeInfo && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-light text-primary">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                             {typeInfo.icon} {typeInfo.label}
                           </span>
                         )}
                         {fb.linkedValueTitle && (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent-foreground">
                             <Heart className="w-3 h-3" /> {fb.linkedValueTitle}
                           </span>
                         )}
@@ -282,7 +299,6 @@ export default function FeedbacksPage() {
         </>
       )}
 
-      {/* Dialogs */}
       <NewFeedbackDialog
         open={newDialogOpen} onOpenChange={setNewDialogOpen}
         employees={employees} currentUserId={user?.id ?? ""}

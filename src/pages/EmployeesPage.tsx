@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { EmployeeCard } from "@/components/shared/EmployeeCard";
 import { EmployeesEmptyState } from "@/components/shared/EmployeesEmptyState";
 import { AddEmployeeDialog } from "@/components/shared/AddEmployeeDialog";
@@ -8,7 +8,8 @@ import { useEmployees } from "@/hooks/api/useEmployees";
 import { useDepartments } from "@/hooks/api/useDepartments";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Search, Filter, UserPlus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Search, Filter, UserPlus, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Employee } from "@/data/types";
 
@@ -41,18 +42,19 @@ export default function EmployeesPage() {
 
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Colaboradores"
         description={`${allEmployees.length} colaboradores cadastrados`}
+        icon={Users}
         action={
-          <Button onClick={() => setAddDialogOpen(true)} className="gap-2">
+          <Button onClick={() => setAddDialogOpen(true)} className="gap-2 bg-primary-foreground/15 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/25">
             <UserPlus className="w-4 h-4" />Adicionar colaborador
           </Button>
         }
       />
 
       {!isEmpty && (
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="flex flex-col sm:flex-row gap-3 mb-6 animate-fade-in" style={{ animationDelay: "150ms", animationFillMode: "backwards" }}>
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome ou cargo..." className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
@@ -66,6 +68,9 @@ export default function EmployeesPage() {
             <option value="active">Ativo</option>
             <option value="inactive">Inativo</option>
           </select>
+          <Badge variant="secondary" className="self-center gap-1.5 px-3 py-1.5 hidden sm:flex">
+            <Users className="w-3.5 h-3.5" /> {filtered.length}
+          </Badge>
         </div>
       )}
 
@@ -78,13 +83,19 @@ export default function EmployeesPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filtered.map((e) => (<EmployeeCard key={e.id} employee={e} />))}
+            {filtered.map((e, i) => (
+              <div key={e.id} className="animate-fade-in" style={{ animationDelay: `${200 + i * 50}ms`, animationFillMode: "backwards" }}>
+                <EmployeeCard employee={e} />
+              </div>
+            ))}
           </div>
           {filtered.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Filter className="w-10 h-10 mx-auto mb-3 opacity-40" />
-              <p className="font-medium">Nenhum colaborador encontrado</p>
-              <p className="text-sm mt-1">Tente ajustar os filtros de busca.</p>
+            <div className="text-center py-16 animate-fade-in">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-brand mx-auto mb-4 flex items-center justify-center shadow-brand">
+                <Filter className="w-8 h-8 text-primary-foreground" />
+              </div>
+              <p className="font-medium text-foreground mb-1">Nenhum colaborador encontrado</p>
+              <p className="text-sm text-muted-foreground">Tente ajustar os filtros de busca.</p>
             </div>
           )}
         </>

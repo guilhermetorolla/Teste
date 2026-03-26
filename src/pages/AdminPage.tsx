@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
+import { GradientHeader } from "@/components/shared/GradientHeader";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { ALL_PERMISSIONS, PERMISSION_GROUPS, type PermissionProfile } from "@/data/permissionTypes";
@@ -107,9 +107,10 @@ export default function AdminPage() {
 
   return (
     <AppLayout>
-      <PageHeader
+      <GradientHeader
         title="Administração"
         description="Gerencie permissões, identidade visual e configurações do sistema"
+        icon={Settings}
       />
 
       <Tabs defaultValue="permissions" className="space-y-6">
