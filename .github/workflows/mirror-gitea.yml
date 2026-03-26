@@ -1,18 +1,36 @@
-name: Mirror to Gitea
+name: Mirror to Gitea via PR
 
 on:
   push:
     branches: [main]
 
 jobs:
-  mirror:
+  mirror-pr:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Push to Gitea
+      - name: Push branch and create PR on Gitea
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
         run: |
-          git remote add gitea https://oauth2:${{ secrets.GITEA_TOKEN }}@gitea.onex.net.br/onex/reconhece.git
-          git push gitea main --force
+          BRANCH="mirror/lovable-$(date +%Y%m%d-%H%M%S)"
+          GITEA_URL="https://oauth2:${GITEA_TOKEN}@gitea.onex.net.br/onex/reconhece.git"
+          API="https://gitea.onex.net.br/api/v1"
+
+          git remote add gitea "$GITEA_URL"
+          git push gitea "HEAD:refs/heads/${BRANCH}" --force
+
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+
+          curl -s -X POST "${API}/repos/onex/reconhece/pulls" \
+            -H "Authorization: token ${GITEA_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"title\": \"[Lovable] ${COMMIT_MSG}\",
+              \"body\": \"Sync automático do Lovable via GitHub Actions.\n\nCommit: ${GITHUB_SHA}\",
+              \"head\": \"${BRANCH}\",
+              \"base\": \"main\"
+            }"
