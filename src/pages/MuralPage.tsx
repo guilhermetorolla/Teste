@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import mascotImg from "@/assets/mascot.png";
+import audioBubbleImg from "@/assets/audio-bubble.png";
 
 export default function MuralPage() {
   const navigate = useNavigate();
@@ -411,10 +412,9 @@ function CelebrationOverlay() {
               }} />
             ))}
           </div>
-          {/* Speech bubble - appears after landing */}
-          <div className="absolute top-4 -left-28 bg-white rounded-2xl px-5 py-3 shadow-xl border border-white/30" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
-            <p className="text-base font-bold text-[hsl(222,40%,15%)] whitespace-nowrap">Parabéns! 👏🎉</p>
-            <div className="absolute bottom-3 -right-2 w-3 h-3 bg-white rotate-45 border-r border-b border-white/20" />
+          {/* Audio bubble illustration - appears after landing */}
+          <div className="absolute -top-2 -left-24" style={{ animation: "mascotBubble 0.5s 2s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}>
+            <img src={audioBubbleImg} alt="Reproduzindo áudio" className="w-24 h-24 object-contain drop-shadow-lg" style={{ animation: "audioPulse 1.5s 2.5s ease-in-out infinite" }} />
           </div>
           {/* Landing dust */}
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 pointer-events-none" style={{ animation: "landingDust 0.6s 1.6s ease-out both" }}>
@@ -480,6 +480,10 @@ function CelebrationOverlay() {
           0% { opacity: 0; transform: scale(0) translateY(0); }
           40% { opacity: 0.6; transform: scale(1.2) translateY(-4px); }
           100% { opacity: 0; transform: scale(1.8) translateY(-10px); }
+        }
+        @keyframes audioPulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.12); }
         }
       `}</style>
     </div>
