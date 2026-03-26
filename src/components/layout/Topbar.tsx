@@ -1,8 +1,9 @@
-import { Bell, Plus, Search, LogOut, Menu, Check, Trash2 } from "lucide-react";
+import { Bell, Plus, Search, LogOut, Menu, Sun, Moon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotificationStore } from "@/hooks/useNotificationStore";
+import { useTheme } from "@/hooks/useTheme";
 import {
   DropdownMenu,
   DropdownMenuContent,
