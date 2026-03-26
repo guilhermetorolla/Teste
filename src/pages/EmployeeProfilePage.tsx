@@ -78,8 +78,9 @@ export default function EmployeeProfilePage() {
 
       {/* Profile header */}
       <Card className="mb-6 overflow-hidden">
-        <div className="bg-gradient-brand h-32 relative">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-accent/10 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
+        <div className="h-32 relative overflow-hidden">
+          <img src={coverBrand} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-primary/60" />
         </div>
         <CardContent className="p-6 -mt-12 relative z-10">
           <div className="flex flex-col sm:flex-row items-start gap-5">
