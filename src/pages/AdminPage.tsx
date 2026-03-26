@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { ALL_PERMISSIONS, PERMISSION_GROUPS, type PermissionProfile } from "@/data/permissionTypes";
-import { Shield, Users, Plus, Pencil, Trash2, ChevronDown, ChevronUp, Check, Palette, Settings, UserCog } from "lucide-react";
+import { Shield, Users, Plus, Pencil, Trash2, ChevronDown, ChevronUp, Check, Palette, Settings, UserCog, Volume2 } from "lucide-react";
+import { AudioSettings } from "@/components/admin/AudioSettings";
 import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { ModuleSettings } from "@/components/admin/ModuleSettings";
 import { ProfileAssignment } from "@/components/admin/ProfileAssignment";
@@ -124,6 +125,9 @@ export default function AdminPage() {
           </TabsTrigger>
           <TabsTrigger value="branding" className="gap-1.5">
             <Palette className="w-3.5 h-3.5" /> White Label
+          </TabsTrigger>
+          <TabsTrigger value="audio" className="gap-1.5">
+            <Volume2 className="w-3.5 h-3.5" /> Áudios
           </TabsTrigger>
         </TabsList>
 
@@ -296,6 +300,10 @@ export default function AdminPage() {
 
         <TabsContent value="modules">
           <ModuleSettings />
+        </TabsContent>
+
+        <TabsContent value="audio">
+          <AudioSettings />
         </TabsContent>
 
         <TabsContent value="branding">

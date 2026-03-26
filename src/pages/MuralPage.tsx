@@ -5,6 +5,7 @@ import { MuralConfigDialog } from "@/components/mural/MuralConfigDialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { FEEDBACK_TYPES, type FeedbackEntry } from "@/data/feedbackTypes";
 import { playRecognitionChime, playApplause } from "@/lib/notificationSound";
+import { useAudioStore } from "@/hooks/useAudioStore";
 import {
   Coins, Heart, Settings, Maximize, Minimize, Trophy,
   Zap, Clock, MessageSquare, Sparkles, Volume2, VolumeX,
@@ -20,6 +21,7 @@ export default function MuralPage() {
   const navigate = useNavigate();
   const { feedbacks } = useFeedbackStore();
   const { config, updateConfig, filteredFeedbacks, newFeedback, automationEvents } = useMuralStore(feedbacks);
+  const { config: audioConfig, playRandomRecognition } = useAudioStore();
 
   const [configOpen, setConfigOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -48,6 +50,10 @@ export default function MuralPage() {
       if (soundEnabled && config.enableEffects) {
         playRecognitionChime();
         setTimeout(() => playApplause(), 600);
+        // Play recognition audio from the audio system
+        if (audioConfig.enabled && audioConfig.playOnMural) {
+          setTimeout(() => playRandomRecognition(), 1200);
+        }
       }
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), config.highlightDuration * 1000);
