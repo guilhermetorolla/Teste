@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2, Shield } from "lucide-react";
+import { usePermissionStore } from "@/hooks/usePermissionStore";
 import type { Employee } from "@/data/types";
 
 const formSchema = z.object({
@@ -32,6 +33,8 @@ interface ManualEmployeeFormProps {
 export function ManualEmployeeForm({ departments, onSubmit, onCancel }: ManualEmployeeFormProps) {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState<string>("");
+  const { profiles, assignProfile } = usePermissionStore();
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -65,6 +68,9 @@ export function ManualEmployeeForm({ departments, onSubmit, onCancel }: ManualEm
       status: data.status,
       joinedAt: data.joinedAt || new Date().toISOString(),
     };
+    if (selectedProfileId) {
+      assignProfile(newEmployee.id, selectedProfileId);
+    }
     onSubmit(newEmployee);
     setSaving(false);
   };
@@ -145,6 +151,30 @@ export function ManualEmployeeForm({ departments, onSubmit, onCancel }: ManualEm
           <Label htmlFor="joinedAt">Data de entrada</Label>
           <Input id="joinedAt" type="date" {...register("joinedAt")} />
         </div>
+      </div>
+
+      {/* Permission Profile */}
+      <div className="space-y-1.5">
+        <Label className="flex items-center gap-1.5">
+          <Shield className="w-3.5 h-3.5 text-primary" /> Perfil de Permissão
+        </Label>
+        <Select value={selectedProfileId || "none"} onValueChange={(v) => setSelectedProfileId(v === "none" ? "" : v)}>
+          <SelectTrigger>
+            <SelectValue placeholder="Selecione um perfil" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Sem perfil (acesso total)</SelectItem>
+            {profiles.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                <div className="flex flex-col">
+                  <span>{p.name}</span>
+                  <span className="text-[10px] text-muted-foreground">{p.title} · {p.permissions.length} permissões</span>
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-[11px] text-muted-foreground">Define quais módulos e ações o colaborador pode acessar</p>
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
