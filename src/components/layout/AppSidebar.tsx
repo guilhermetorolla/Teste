@@ -1,29 +1,31 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Building2, Heart, MessageSquare,
-  CheckCircle, Trophy, Tv, Settings, ChevronLeft, UserCog
+  CheckCircle, Trophy, Tv, Settings, ChevronLeft, UserCog, ShoppingBag
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { useBranding } from "@/hooks/useBrandingStore";
+import { useModuleEnabled, MODULE_PATH_MAP } from "@/hooks/useModuleEnabled";
 
 const allMenuItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", permission: "view_dashboard" },
-  { label: "Colaboradores", icon: Users, path: "/colaboradores", permission: "view_employees" },
-  { label: "Departamentos", icon: Building2, path: "/departamentos", permission: "view_departments" },
-  { label: "Cultura", icon: Heart, path: "/cultura", permission: "view_culture" },
-  { label: "Feedbacks", icon: MessageSquare, path: "/feedbacks", permission: "view_feedbacks" },
-  { label: "Aprovações", icon: CheckCircle, path: "/aprovacoes", permission: "view_approvals" },
-  { label: "Ranking", icon: Trophy, path: "/ranking", permission: "view_ranking" },
-  { label: "Mural", icon: Tv, path: "/mural", permission: "view_mural" },
+  { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", permission: "view_dashboard", moduleKey: "dashboard" },
+  { label: "Colaboradores", icon: Users, path: "/colaboradores", permission: "view_employees", moduleKey: "employees" },
+  { label: "Departamentos", icon: Building2, path: "/departamentos", permission: "view_departments", moduleKey: "departments" },
+  { label: "Cultura", icon: Heart, path: "/cultura", permission: "view_culture", moduleKey: "culture" },
+  { label: "Feedbacks", icon: MessageSquare, path: "/feedbacks", permission: "view_feedbacks", moduleKey: "feedbacks" },
+  { label: "Aprovações", icon: CheckCircle, path: "/aprovacoes", permission: "view_approvals", moduleKey: "approvals" },
+  { label: "Ranking", icon: Trophy, path: "/ranking", permission: "view_ranking", moduleKey: "ranking" },
+  { label: "Loja de Prêmios", icon: ShoppingBag, path: "/loja", permission: "view_ranking", moduleKey: "ranking" },
+  { label: "Mural", icon: Tv, path: "/mural", permission: "view_mural", moduleKey: "mural" },
 ];
 
 const allLeaderItems = [
-  { label: "Painel do Líder", icon: UserCog, path: "/lider", permission: "view_leader_panel" },
+  { label: "Painel do Líder", icon: UserCog, path: "/lider", permission: "view_leader_panel", moduleKey: "" },
 ];
 
 const allAdminItems = [
-  { label: "Administração", icon: Settings, path: "/admin", permission: "view_admin" },
+  { label: "Administração", icon: Settings, path: "/admin", permission: "view_admin", moduleKey: "" },
 ];
 
 interface AppSidebarProps {
@@ -35,12 +37,15 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const location = useLocation();
   const { user } = useAuth();
   const { hasPermission } = usePermissionStore();
-
   const branding = useBranding();
+  const moduleStates = useModuleEnabled();
+
   const userId = user?.id ?? "";
-  const menuItems = allMenuItems.filter((item) => hasPermission(userId, item.permission));
-  const leaderItems = allLeaderItems.filter((item) => hasPermission(userId, item.permission));
-  const adminItems = allAdminItems.filter((item) => hasPermission(userId, item.permission));
+  const isModuleEnabled = (key: string) => !key || moduleStates[key] !== false;
+
+  const menuItems = allMenuItems.filter((item) => hasPermission(userId, item.permission) && isModuleEnabled(item.moduleKey));
+  const leaderItems = allLeaderItems.filter((item) => hasPermission(userId, item.permission) && isModuleEnabled(item.moduleKey));
+  const adminItems = allAdminItems.filter((item) => hasPermission(userId, item.permission) && isModuleEnabled(item.moduleKey));
 
   const NavItem = ({ item }: { item: typeof allMenuItems[0] }) => {
     const active = location.pathname === item.path || location.pathname.startsWith(item.path + "/");

@@ -1,7 +1,9 @@
-import { Bell, Plus, Search, LogOut, Menu } from "lucide-react";
+import { Bell, Plus, Search, LogOut, Menu, Sun, Moon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { useNotificationStore } from "@/hooks/useNotificationStore";
+import { useTheme } from "@/hooks/useTheme";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 interface TopbarProps {
   onToggleSidebar: () => void;
@@ -18,6 +22,8 @@ interface TopbarProps {
 export function Topbar({ onToggleSidebar }: TopbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } = useNotificationStore();
+  const { dark, toggle: toggleTheme } = useTheme();
 
   const handleLogout = () => {
     logout();
@@ -57,11 +63,73 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
           </Button>
         </Link>
 
-        <button className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors relative">
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+        {/* Theme toggle */}
+        <button
+          onClick={toggleTheme}
+          className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+          title={dark ? "Modo claro" : "Modo escuro"}
+        >
+          {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
+        {/* Notifications */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors relative">
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-80">
+            <DropdownMenuLabel className="flex items-center justify-between">
+              <span>Notificações</span>
+              <div className="flex gap-1">
+                {unreadCount > 0 && (
+                  <button onClick={markAllAsRead} className="text-[10px] text-primary hover:underline">
+                    Marcar todas como lidas
+                  </button>
+                )}
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {notifications.length === 0 ? (
+              <div className="py-6 text-center text-sm text-muted-foreground">Sem notificações</div>
+            ) : (
+              <>
+                {notifications.slice(0, 6).map((n) => (
+                  <DropdownMenuItem
+                    key={n.id}
+                    className={`flex flex-col items-start gap-0.5 py-2.5 cursor-pointer ${!n.read ? "bg-primary/5" : ""}`}
+                    onClick={() => {
+                      markAsRead(n.id);
+                      if (n.link) navigate(n.link);
+                    }}
+                  >
+                    <div className="flex items-center gap-2 w-full">
+                      {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />}
+                      <span className="text-sm font-medium text-foreground flex-1">{n.title}</span>
+                      <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                        {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: ptBR })}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground pl-3.5">{n.message}</p>
+                  </DropdownMenuItem>
+                ))}
+                {notifications.length > 6 && (
+                  <div className="text-center py-2">
+                    <span className="text-xs text-muted-foreground">+{notifications.length - 6} notificações</span>
+                  </div>
+                )}
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted transition-colors">

@@ -5,9 +5,10 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { usePermissionStore } from "@/hooks/usePermissionStore";
 import { ALL_PERMISSIONS, PERMISSION_GROUPS, type PermissionProfile } from "@/data/permissionTypes";
-import { Shield, Users, Plus, Pencil, Trash2, ChevronDown, ChevronUp, Check, Palette, Settings } from "lucide-react";
+import { Shield, Users, Plus, Pencil, Trash2, ChevronDown, ChevronUp, Check, Palette, Settings, UserCog } from "lucide-react";
 import { BrandingSettings } from "@/components/admin/BrandingSettings";
 import { ModuleSettings } from "@/components/admin/ModuleSettings";
+import { ProfileAssignment } from "@/components/admin/ProfileAssignment";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,9 +112,12 @@ export default function AdminPage() {
       />
 
       <Tabs defaultValue="permissions" className="space-y-6">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="permissions" className="gap-1.5">
             <Shield className="w-3.5 h-3.5" /> Perfis & Permissões
+          </TabsTrigger>
+          <TabsTrigger value="assignments" className="gap-1.5">
+            <UserCog className="w-3.5 h-3.5" /> Atribuir Perfis
           </TabsTrigger>
           <TabsTrigger value="modules" className="gap-1.5">
             <Settings className="w-3.5 h-3.5" /> Módulos
@@ -284,6 +288,10 @@ export default function AdminPage() {
         </AlertDialogContent>
       </AlertDialog>
 
+        </TabsContent>
+
+        <TabsContent value="assignments">
+          <ProfileAssignment />
         </TabsContent>
 
         <TabsContent value="modules">

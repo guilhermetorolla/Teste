@@ -5,7 +5,8 @@ import { RecognitionCard } from "@/components/shared/RecognitionCard";
 import { RankingList } from "@/components/shared/RankingList";
 import { useDashboardStats, useRanking, useFeedbacks, useCultureValues } from "@/hooks/api";
 import { useEmployees } from "@/hooks/api/useEmployees";
-import { Coins, MessageSquare, Users, Heart, TrendingUp, ArrowRight } from "lucide-react";
+import { Coins, MessageSquare, Users, Heart, TrendingUp, ArrowRight, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -20,9 +21,28 @@ export default function DashboardPage() {
   const topRanking = ranking.slice(0, 5);
   const topEmployees = [...employees].sort((a, b) => b.points - a.points).slice(0, 3);
 
+  const exportCSV = () => {
+    const rows = [
+      ["Nome", "Email", "Departamento", "Pontos", "Status"],
+      ...employees.map((e) => [e.name, e.email, e.department, String(e.points), e.status]),
+    ];
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reconhece-relatorio-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AppLayout>
-      <PageHeader title="Dashboard" description="Visão geral do engajamento e reconhecimento" />
+      <PageHeader title="Dashboard" description="Visão geral do engajamento e reconhecimento" action={
+        <Button variant="outline" size="sm" onClick={exportCSV} className="gap-1.5">
+          <Download className="w-3.5 h-3.5" /> Exportar CSV
+        </Button>
+      } />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats ? (
