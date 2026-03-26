@@ -83,8 +83,11 @@ export function useBrandingStore() {
   return { config, updateConfig, resetToDefault };
 }
 
-// Lightweight hook just to read branding (for sidebar/topbar)
+// Lightweight hook to read branding and apply CSS vars on mount
 export function useBranding(): BrandingConfig {
   const [config] = useState<BrandingConfig>(loadBranding);
+  useEffect(() => {
+    applyBrandingToDOM(config);
+  }, [config]);
   return config;
 }
