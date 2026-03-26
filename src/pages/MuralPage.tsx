@@ -339,7 +339,7 @@ function CelebrationOverlay() {
   return (
     <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
       <div className="absolute inset-0 bg-primary/15" style={{ animation: "muralFlash 1s ease-out forwards" }} />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full"
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50vw] h-[50vw] max-w-[800px] max-h-[800px] rounded-full"
         style={{
           background: "radial-gradient(circle, hsla(var(--accent), 0.25), hsla(var(--primary), 0.1) 40%, transparent 70%)",
           animation: "muralBurst 1.5s ease-out forwards",
