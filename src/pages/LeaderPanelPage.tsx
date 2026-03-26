@@ -118,13 +118,9 @@ export default function LeaderPanelPage() {
     });
 
     addNotification({
-      id: `notif-${Date.now()}`,
       type: "feedback_received",
       title: "Novo feedback!",
       message: `${user.name} enviou um ${selectedType?.label ?? "feedback"} para você`,
-      read: false,
-      createdAt: new Date().toISOString(),
-      userId: recipient.id,
     });
 
     toast({ title: "Feedback enviado!", description: `Reconhecimento enviado para ${recipient.name}` });
