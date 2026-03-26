@@ -112,9 +112,12 @@ export default function AdminPage() {
       />
 
       <Tabs defaultValue="permissions" className="space-y-6">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="permissions" className="gap-1.5">
             <Shield className="w-3.5 h-3.5" /> Perfis & Permissões
+          </TabsTrigger>
+          <TabsTrigger value="assignments" className="gap-1.5">
+            <UserCog className="w-3.5 h-3.5" /> Atribuir Perfis
           </TabsTrigger>
           <TabsTrigger value="modules" className="gap-1.5">
             <Settings className="w-3.5 h-3.5" /> Módulos
