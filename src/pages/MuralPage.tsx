@@ -50,6 +50,10 @@ export default function MuralPage() {
       if (soundEnabled && config.enableEffects) {
         playRecognitionChime();
         setTimeout(() => playApplause(), 600);
+        // Play recognition audio from the audio system
+        if (audioConfig.enabled && audioConfig.playOnMural) {
+          setTimeout(() => playRandomRecognition(), 1200);
+        }
       }
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), config.highlightDuration * 1000);
