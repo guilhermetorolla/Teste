@@ -26,6 +26,7 @@ export default function FeedbacksPage() {
   const { data: employees = [] } = useEmployees();
   const { feedbacks, addFeedback, getWalletForUser } = useFeedbackStore();
   const { addEntry: addModerationEntry } = useModerationStore();
+  const { addNotification } = useNotificationStore();
   const { toast } = useToast();
 
   const [newDialogOpen, setNewDialogOpen] = useState(false);
