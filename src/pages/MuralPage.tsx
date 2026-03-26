@@ -205,10 +205,10 @@ export default function MuralPage() {
               <HighlightCard feedback={highlightFb} isNew={isNewHighlight} enableEffects={config.enableEffects} />
             )}
 
-            {/* Recent grid - 3 most recent below highlight */}
+            {/* Recent grid - fill remaining space */}
             {filteredFeedbacks.length > 1 && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {filteredFeedbacks.slice(1, 4).map((fb, i) => (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 flex-1">
+                {filteredFeedbacks.slice(1).map((fb, i) => (
                   <RecentCard key={fb.id} feedback={fb} index={i} />
                 ))}
               </div>
