@@ -137,6 +137,9 @@ export default function MuralPage() {
       {/* Top bar */}
       <div className="relative z-20 flex items-center justify-between px-6 py-3 border-b border-white/5 bg-black/20 backdrop-blur-xl">
         <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')} className="h-9 w-9 p-0 text-white/70 hover:text-white hover:bg-white/10 rounded-xl">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
