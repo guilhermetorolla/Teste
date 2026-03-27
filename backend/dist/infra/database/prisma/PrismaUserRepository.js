@@ -41,5 +41,8 @@ class PrismaUserRepository {
     async setActive(id, active) {
         await client_1.prisma.user.update({ where: { id }, data: { active } });
     }
+    async delete(id) {
+        await client_1.prisma.user.delete({ where: { id } });
+    }
 }
 exports.PrismaUserRepository = PrismaUserRepository;

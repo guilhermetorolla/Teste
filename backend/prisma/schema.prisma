@@ -299,6 +299,25 @@ model AutomationConfig {
   @@map("automation_configs")
 }
 
+// ─── White Label ──────────────────────────────────────────────────────────────
+
+model WhiteLabel {
+  id              String   @id @default("default")
+  companyName     String   @default("IbiúNET Reconhece")
+  companyLogo     String?  @default("https://api.dicebear.com/8.x/initials/svg?seed=IR")
+  primaryColor    String   @default("#1e3a5f")
+  secondaryColor  String   @default("#f59e0b")
+  accentColor     String   @default("#10b981")
+  textColor       String   @default("#1f2937")
+  backgroundColor String   @default("#f9fafb")
+  favicon         String?  @default("https://api.dicebear.com/8.x/initials/svg?seed=IR")
+  customCss       String?  @default("")
+  updatedAt       DateTime @updatedAt
+  updatedBy       String?
+
+  @@map("white_label")
+}
+
 // ─── Notification ─────────────────────────────────────────────────────────────
 
 model Notification {

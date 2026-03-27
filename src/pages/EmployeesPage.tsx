@@ -4,8 +4,11 @@ import { GradientHeader } from "@/components/shared/GradientHeader";
 import { EmployeeCard } from "@/components/shared/EmployeeCard";
 import { EmployeesEmptyState } from "@/components/shared/EmployeesEmptyState";
 import { AddEmployeeDialog } from "@/components/shared/AddEmployeeDialog";
+import { EditUserDialog } from "@/components/shared/EditUserDialog";
+import { DeleteUserDialog } from "@/components/shared/DeleteUserDialog";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useDepartments } from "@/hooks/api/useDepartments";
+import { useAuth } from "@/contexts/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,12 +20,20 @@ export default function EmployeesPage() {
   const { data: employees = [], isLoading } = useEmployees();
   const { data: departments = [] } = useDepartments();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [localEmployees, setLocalEmployees] = useState<Employee[]>([]);
+
+  // Check permissions
+  const canEditUsers = user?.role === "ADMIN";
+  const canDeleteUsers = user?.role === "ADMIN";
 
   const allEmployees = [...employees, ...localEmployees];
 
@@ -36,6 +47,26 @@ export default function EmployeesPage() {
   const handleEmployeeCreated = (employee: Employee) => {
     setLocalEmployees((prev) => [...prev, employee]);
     toast({ title: "Colaborador adicionado", description: `${employee.name} foi adicionado com sucesso.` });
+  };
+
+  const handleEditClick = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setEditDialogOpen(true);
+  };
+
+  const handleDeleteClick = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleUserUpdated = (updatedEmployee: Employee) => {
+    setLocalEmployees((prev) =>
+      prev.map((e) => (e.id === updatedEmployee.id ? updatedEmployee : e))
+    );
+  };
+
+  const handleUserDeleted = (userId: string) => {
+    setLocalEmployees((prev) => prev.filter((e) => e.id !== userId));
   };
 
   const isEmpty = !isLoading && allEmployees.length === 0;
@@ -85,7 +116,13 @@ export default function EmployeesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filtered.map((e, i) => (
               <div key={e.id} className="animate-fade-in" style={{ animationDelay: `${200 + i * 50}ms`, animationFillMode: "backwards" }}>
-                <EmployeeCard employee={e} />
+                <EmployeeCard
+                  employee={e}
+                  onEdit={handleEditClick}
+                  onDelete={handleDeleteClick}
+                  canEdit={canEditUsers}
+                  canDelete={canDeleteUsers}
+                />
               </div>
             ))}
           </div>
@@ -102,6 +139,18 @@ export default function EmployeesPage() {
       )}
 
       <AddEmployeeDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} departments={departments.map((d) => ({ id: d.id, name: d.name }))} onEmployeeCreated={handleEmployeeCreated} />
+      <EditUserDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        user={selectedEmployee}
+        onUserUpdated={handleUserUpdated}
+      />
+      <DeleteUserDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        user={selectedEmployee}
+        onUserDeleted={handleUserDeleted}
+      />
     </AppLayout>
   );
 }

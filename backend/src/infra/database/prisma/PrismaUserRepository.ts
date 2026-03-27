@@ -50,4 +50,8 @@ export class PrismaUserRepository implements IUserRepository {
   async setActive(id: string, active: boolean): Promise<void> {
     await prisma.user.update({ where: { id }, data: { active } });
   }
+
+  async delete(id: string): Promise<void> {
+    await prisma.user.delete({ where: { id } });
+  }
 }

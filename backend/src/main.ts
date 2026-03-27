@@ -15,6 +15,7 @@ import { PrismaPrizeRepository } from "@infra/database/prisma/PrismaPrizeReposit
 import { PrismaPermissionRepository } from "@infra/database/prisma/PrismaPermissionRepository";
 import { PrismaAutomationRepository } from "@infra/database/prisma/PrismaAutomationRepository";
 import { PrismaNotificationRepository } from "@infra/database/prisma/PrismaNotificationRepository";
+import { PrismaWhiteLabelRepository } from "@infra/database/prisma/PrismaWhiteLabelRepository";
 
 // ── Infra: serviços de auth ────────────────────────────────────────────────
 import { BcryptPasswordHasher } from "@infra/auth/BcryptPasswordHasher";
@@ -98,6 +99,11 @@ import {
   ListAutomationConfigsUseCase,
   UpsertAutomationConfigUseCase,
 } from "@application/use-cases/automation/AutomationUseCases";
+import {
+  GetWhiteLabelUseCase,
+  UpdateWhiteLabelUseCase,
+  ResetWhiteLabelUseCase,
+} from "@application/use-cases/whiteLabel/WhiteLabelUseCases";
 
 // ── HTTP: middlewares e rotas ──────────────────────────────────────────────
 import { buildAuthMiddleware } from "@http/middlewares/auth.middleware";
@@ -115,6 +121,7 @@ import { walletRoutes } from "@http/routes/wallet.routes";
 import { permissionRoutes } from "@http/routes/permissions.routes";
 import { notificationRoutes } from "@http/routes/notifications.routes";
 import { automationRoutes } from "@http/routes/automation.routes";
+import { whiteLabelRoutes } from "@http/routes/whiteLabel.routes";
 
 async function bootstrap() {
   // ── 1. Instanciar repositórios ──────────────────────────────────────────
@@ -133,6 +140,7 @@ async function bootstrap() {
   const permissionRepo = new PrismaPermissionRepository();
   const automationRepo = new PrismaAutomationRepository();
   const notificationRepo = new PrismaNotificationRepository();
+  const whiteLabelRepo = new PrismaWhiteLabelRepository();
 
   // ── 2. Instanciar serviços ──────────────────────────────────────────────
   //
@@ -165,6 +173,12 @@ async function bootstrap() {
   const createUserUC = new CreateUserUseCase(userRepo, hasher);
   const updateUserUC = new UpdateUserUseCase(userRepo);
   const setStatusUC = new SetUserStatusUseCase(userRepo);
+  const deleteUserUC = new (require("@application/use-cases/users/UserUseCases").DeleteUserUseCase)(userRepo);
+
+  // White Label
+  const getWhiteLabelUC = new GetWhiteLabelUseCase(whiteLabelRepo);
+  const updateWhiteLabelUC = new UpdateWhiteLabelUseCase(whiteLabelRepo);
+  const resetWhiteLabelUC = new ResetWhiteLabelUseCase(whiteLabelRepo);
 
   // Departments
   const listDeptsUC = new ListDepartmentsUseCase(deptRepo);
@@ -251,7 +265,7 @@ async function bootstrap() {
 
   // Rotas existentes
   app.register(authRoutes(loginUC, getMeUC, auth), { prefix: "/auth" });
-  app.register(userRoutes(listUsersUC, getUserByIdUC, createUserUC, updateUserUC, setStatusUC, auth), { prefix: "/users" });
+  app.register(userRoutes(listUsersUC, getUserByIdUC, createUserUC, updateUserUC, setStatusUC, deleteUserUC, auth), { prefix: "/users" });
   app.register(departmentRoutes(listDeptsUC, createDeptUC, updateDeptUC, auth), { prefix: "/departments" });
   app.register(feedbackRoutes(listFeedbacksUC, getFeedbackUC, createFeedbackUC, approveUC, rejectUC, auth), { prefix: "/feedbacks" });
   app.register(rankingRoutes(getRankingUC, auth), { prefix: "/ranking" });
@@ -265,6 +279,7 @@ async function bootstrap() {
   app.register(permissionRoutes(listPermsUC, createPermUC, getRolePermsUC, setRolePermUC, removeRolePermUC, checkPermUC, auth), { prefix: "/permissions" });
   app.register(notificationRoutes(listNotifsUC, countUnreadUC, markReadUC, markAllReadUC, auth), { prefix: "/notifications" });
   app.register(automationRoutes(listAutoConfigsUC, upsertAutoConfigUC, processEventsUC, auth), { prefix: "/automation" });
+  app.register(whiteLabelRoutes(getWhiteLabelUC, updateWhiteLabelUC, resetWhiteLabelUC, auth), { prefix: "/white-label" });
 
   // Health check
   app.get("/health", async () => ({ status: "ok", timestamp: new Date().toISOString() }));

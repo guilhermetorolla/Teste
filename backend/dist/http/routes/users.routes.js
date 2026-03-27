@@ -16,7 +16,7 @@ const updateUserSchema = zod_1.z.object({
     departmentId: zod_1.z.string().uuid().optional(),
     avatarUrl: zod_1.z.string().url().optional(),
 });
-function userRoutes(listUsers, getUserById, createUser, updateUser, setStatus, auth) {
+function userRoutes(listUsers, getUserById, createUser, updateUser, setStatus, deleteUser, auth) {
     return async (app) => {
         const adminOnly = [auth.authenticate, auth.requireRole("ADMIN")];
         const authenticated = [auth.authenticate];
@@ -46,6 +46,11 @@ function userRoutes(listUsers, getUserById, createUser, updateUser, setStatus, a
         app.patch("/:id/status", { preHandler: adminOnly }, async (req, reply) => {
             const { active } = zod_1.z.object({ active: zod_1.z.boolean() }).parse(req.body);
             const result = await setStatus.execute(req.params.id, active);
+            return reply.send({ success: true, data: result });
+        });
+        // DELETE /users/:id
+        app.delete("/:id", { preHandler: adminOnly }, async (req, reply) => {
+            const result = await deleteUser.execute(req.params.id);
             return reply.send({ success: true, data: result });
         });
     };

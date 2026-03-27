@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.errorHandler = errorHandler;
-const AppError_1 = require("../../shared/errors/AppError");
+const AppError_1 = require("@shared/errors/AppError");
 const zod_1 = require("zod");
 function errorHandler(error, _req, reply) {
     // Erros de domínio conhecidos

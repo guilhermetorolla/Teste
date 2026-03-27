@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.buildAuthMiddleware = buildAuthMiddleware;
-const AppError_1 = require("../../shared/errors/AppError");
+const AppError_1 = require("@shared/errors/AppError");
 function buildAuthMiddleware(tokenService) {
     /**
      * authenticate — verifica o token JWT e popula request.currentUser

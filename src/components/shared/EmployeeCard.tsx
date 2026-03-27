@@ -1,19 +1,60 @@
 import { Link } from "react-router-dom";
 import { Employee } from "@/data/types";
-import { Coins } from "lucide-react";
+import { Coins, MoreVertical } from "lucide-react";
+import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface EmployeeCardProps {
   employee: Employee;
   compact?: boolean;
+  onEdit?: (employee: Employee) => void;
+  onDelete?: (employee: Employee) => void;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-export function EmployeeCard({ employee, compact }: EmployeeCardProps) {
+export function EmployeeCard({ employee, compact, onEdit, onDelete, canEdit, canDelete }: EmployeeCardProps) {
+  const { user } = useAuth();
+  const [showMenu, setShowMenu] = useState(false);
+  const hasPermissions = canEdit || canDelete;
+
   return (
-    <Link
-      to={`/colaboradores/${employee.id}`}
-      className="group block bg-card border border-border rounded-xl p-4 hover:shadow-md hover:border-primary/20 transition-all"
-    >
-      <div className={`flex ${compact ? "items-center gap-3" : "flex-col items-center text-center gap-3"}`}>
+    <div className="relative group bg-card border border-border rounded-xl p-4 hover:shadow-md hover:border-primary/20 transition-all">
+      {hasPermissions && (
+        <DropdownMenu open={showMenu} onOpenChange={setShowMenu}>
+          <DropdownMenuTrigger asChild>
+            <button className="absolute top-2 right-2 p-1.5 rounded-lg bg-muted/0 hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity">
+              <MoreVertical className="w-4 h-4 text-muted-foreground" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            {canEdit && (
+              <DropdownMenuItem onClick={() => onEdit?.(employee)}>
+                Editar usuário
+              </DropdownMenuItem>
+            )}
+            {canDelete && (
+              <DropdownMenuItem
+                onClick={() => onDelete?.(employee)}
+                className="text-destructive focus:text-destructive"
+              >
+                Deletar usuário
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <Link
+        to={`/colaboradores/${employee.id}`}
+        className="block"
+      >
+        <div className={`flex ${compact ? "items-center gap-3" : "flex-col items-center text-center gap-3"}`}>
         <img
           src={employee.avatar}
           alt={employee.name}
@@ -30,18 +71,19 @@ export function EmployeeCard({ employee, compact }: EmployeeCardProps) {
           <Coins className="w-3.5 h-3.5 text-accent" />
           <span className="text-sm font-bold text-accent-foreground">{employee.points}</span>
         </div>
-      </div>
-      {!compact && (
-        <div className="mt-3 pt-3 border-t border-border">
-          <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-            employee.status === "active"
-              ? "bg-emerald-light text-primary"
-              : "bg-muted text-muted-foreground"
-          }`}>
-            {employee.status === "active" ? "Ativo" : "Inativo"}
-          </span>
         </div>
-      )}
-    </Link>
+        {!compact && (
+          <div className="mt-3 pt-3 border-t border-border">
+            <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+              employee.status === "active"
+                ? "bg-emerald-light text-primary"
+                : "bg-muted text-muted-foreground"
+            }`}>
+              {employee.status === "active" ? "Ativo" : "Inativo"}
+            </span>
+          </div>
+        )}
+      </Link>
+    </div>
   );
 }
