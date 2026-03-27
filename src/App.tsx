@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { useWhiteLabelAPI } from "@/hooks/api/useWhiteLabelAPI";
 
 import DashboardPage from "./pages/DashboardPage";
 import EmployeesPage from "./pages/EmployeesPage";
@@ -30,12 +32,23 @@ const queryClient = new QueryClient({
   },
 });
 
+const WhiteLabelInitializer = ({ children }: { children: React.ReactNode }) => {
+  const { config } = useWhiteLabelAPI();
+  
+  useEffect(() => {
+    // White label is applied in the hook
+  }, [config]);
+  
+  return <>{children}</>;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <BrowserRouter>
         <AuthProvider>
+          <WhiteLabelInitializer>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/login" element={<LoginPage />} />
@@ -61,6 +74,7 @@ const App = () => (
 
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
+          </WhiteLabelInitializer>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
