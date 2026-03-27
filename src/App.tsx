@@ -17,7 +17,7 @@ import MuralPage from "./pages/MuralPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import LeaderPanelPage from "./pages/LeaderPanelPage";
 import PublicFormPage from "./pages/PublicFormPage";
-import AdminPage from "./pages/AdminPage";
+import AdminPageV2 from "./pages/AdminPageV2";
 import LoginPage from "./pages/LoginPage";
 import PrizeStorePage from "./pages/PrizeStorePage";
 
@@ -53,7 +53,7 @@ const App = () => (
               <Route path="/mural" element={<MuralPage />} />
               <Route path="/loja" element={<PrizeStorePage />} />
               <Route path="/lider" element={<LeaderPanelPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/admin" element={<AdminPageV2 />} />
             </Route>
 
             {/* Rota pública — sem autenticação */}
