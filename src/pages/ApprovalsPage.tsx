@@ -1,215 +1,264 @@
 import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { GradientHeader } from "@/components/shared/GradientHeader";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { useFeedbacksAPI } from "@/hooks/api/useFeedbacksAPI";
-import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/hooks/use-toast";
-import { Shield, CheckCircle, XCircle, Search, Coins } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ModerationDetailDialog } from "@/components/approvals/ModerationDetailDialog";
+import { useModerationStore } from "@/hooks/useModerationStore";
+import { useAuth } from "@/hooks/useAuth";
+import type { ModerationEntry } from "@/data/moderationTypes";
+import { STATUS_COLORS, VIOLATION_LABELS } from "@/data/moderationTypes";
+import {
+  Shield, ShieldCheck, ShieldAlert, ShieldX, Clock, Search,
+  CheckCircle, XCircle, AlertTriangle, Eye, TrendingUp, Users, Zap,
+  ArrowRight, FileText, MessageSquare, Award,
+} from "lucide-react";
 
 export default function ApprovalsPage() {
   const { user } = useAuth();
-  const { toast } = useToast();
-  const { feedbacks, loadingFeedbacks, approveFeedback, rejectFeedback, isApprovingFeedback, isRejectingFeedback } = useFeedbacksAPI();
+  const { entries, stats, updateStatus } = useModerationStore();
 
+  const [detail, setDetail] = useState<ModerationEntry | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-  const [selectedFeedback, setSelectedFeedback] = useState<any>(null);
-  const [rejectReason, setRejectReason] = useState("");
-  const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [contentTypeFilter, setContentTypeFilter] = useState("all");
 
-  // Get pending feedbacks
-  const pendingFeedbacks = useMemo(() => {
-    let list = feedbacks.filter((f: any) => f.status === "PENDING");
+  const filtered = useMemo(() => {
+    let list = entries;
+    if (statusFilter && statusFilter !== "all") list = list.filter((e) => e.status === statusFilter);
+    if (contentTypeFilter && contentTypeFilter !== "all") list = list.filter((e) => e.contentType === contentTypeFilter);
     if (search) {
       const q = search.toLowerCase();
-      list = list.filter((f: any) =>
-        f.senderName.toLowerCase().includes(q) ||
-        f.receiverName.toLowerCase().includes(q) ||
-        f.message.toLowerCase().includes(q)
+      list = list.filter(
+        (e) =>
+          e.authorName.toLowerCase().includes(q) ||
+          (e.recipientName?.toLowerCase().includes(q) ?? false) ||
+          e.contentPreview.toLowerCase().includes(q) ||
+          e.reason.toLowerCase().includes(q)
       );
     }
     return list;
-  }, [feedbacks, search]);
+  }, [entries, statusFilter, contentTypeFilter, search]);
 
-  const approvedCount = feedbacks.filter((f: any) => f.status === "APPROVED").length;
-  const rejectedCount = feedbacks.filter((f: any) => f.status === "REJECTED").length;
+  const handleApprove = (id: string) => updateStatus(id, "approved", user?.name);
+  const handleReject = (id: string) => updateStatus(id, "rejected", user?.name);
 
-  const handleApprove = (feedback: any) => {
-    approveFeedback({ id: feedback.id, notes: `Aprovado por ${user?.name}` });
-    setSelectedFeedback(null);
+  const isEmpty = entries.length === 0;
+
+  const contentTypeIcon = {
+    feedback: FileText,
+    message: MessageSquare,
+    recognition: Award,
   };
-
-  const handleRejectClick = (feedback: any) => {
-    setSelectedFeedback(feedback);
-    setShowRejectDialog(true);
-  };
-
-  const handleRejectSubmit = () => {
-    if (!selectedFeedback || !rejectReason.trim()) {
-      toast({ title: "Erro", description: "Informe o motivo da rejeição", variant: "destructive" });
-      return;
-    }
-    rejectFeedback({ id: selectedFeedback.id, reason: rejectReason });
-    setShowRejectDialog(false);
-    setRejectReason("");
-    setSelectedFeedback(null);
-  };
-
-  const isLoading = isApprovingFeedback || isRejectingFeedback;
 
   return (
     <AppLayout>
       <GradientHeader
-        title="Aprovações"
-        description="Revise e aprove feedbacks pendentes"
+        title="Central de Aprovações"
+        description="Gerencie e modere todo o conteúdo da plataforma"
         icon={Shield}
       />
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-lg p-4 border border-border">
-          <p className="text-sm text-muted-foreground">Pendentes</p>
-          <p className="text-3xl font-bold text-yellow-600">{pendingFeedbacks.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">aguardando revisão</p>
-        </div>
-        <div className="bg-white rounded-lg p-4 border border-border">
-          <p className="text-sm text-muted-foreground">Aprovados</p>
-          <p className="text-3xl font-bold text-green-600">{approvedCount}</p>
-          <p className="text-xs text-muted-foreground mt-1">total</p>
-        </div>
-        <div className="bg-white rounded-lg p-4 border border-border">
-          <p className="text-sm text-muted-foreground">Rejeitados</p>
-          <p className="text-3xl font-bold text-red-600">{rejectedCount}</p>
-          <p className="text-xs text-muted-foreground mt-1">total</p>
-        </div>
-      </div>
-
-      {/* Search */}
-      <div className="bg-white rounded-lg p-4 border border-border mb-6">
-        <div className="relative">
-          <Search className="absolute left-2 top-2.5 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por nome ou mensagem..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
-          />
-        </div>
-      </div>
-
-      {/* Feedbacks List */}
-      <div className="space-y-3">
-        {loadingFeedbacks ? (
-          <>
-            {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-32" />
-            ))}
-          </>
-        ) : pendingFeedbacks.length > 0 ? (
-          pendingFeedbacks.map((fb: any) => (
-            <div
-              key={fb.id}
-              className="bg-white rounded-lg p-4 border border-border hover:border-primary transition"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <img
-                      src={fb.senderAvatar || `https://api.dicebear.com/8.x/avataaars/svg?seed=${fb.senderName}`}
-                      alt={fb.senderName}
-                      className="w-8 h-8 rounded-full"
-                    />
-                    <div>
-                      <p className="font-semibold text-sm">{fb.senderName}</p>
-                      <p className="text-xs text-muted-foreground">para {fb.receiverName}</p>
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-3">{fb.message}</p>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline">{fb.cultureValueTitle}</Badge>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-yellow-600 bg-yellow-100 px-2 py-1 rounded">
-                      <Coins className="w-3 h-3" />
-                      {fb.coins}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(fb.createdAt).toLocaleDateString("pt-BR")}
-                    </span>
-                  </div>
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {[
+          { title: "Total", value: stats.total, sub: "conteúdos analisados", gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: Shield },
+          { title: "Aprovados", value: stats.approved, sub: `${stats.approvalRate}% taxa`, gradient: "bg-gradient-celebration", shadow: "shadow-brand", icon: ShieldCheck },
+          { title: "Em revisão", value: stats.review, sub: stats.review > 0 ? "ação necessária" : "tudo em dia", gradient: "bg-gradient-gold", shadow: "shadow-gold", icon: Clock },
+          { title: "Bloqueados", value: stats.blocked + stats.rejected, sub: `${stats.blocked} auto · ${stats.rejected} manual`, gradient: "bg-gradient-brand", shadow: "shadow-brand", icon: ShieldX },
+        ].map((kpi, i) => (
+          <div
+            key={kpi.title}
+            className={`${kpi.gradient} ${kpi.shadow} rounded-xl p-5 text-primary-foreground animate-scale-in relative overflow-hidden group`}
+            style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
+          >
+            <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-primary-foreground/5 rounded-full group-hover:scale-150 transition-transform duration-500" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-semibold uppercase tracking-wider opacity-80">{kpi.title}</p>
+                <div className="w-9 h-9 rounded-lg bg-primary-foreground/15 flex items-center justify-center backdrop-blur-sm">
+                  <kpi.icon className="w-4 h-4" />
                 </div>
               </div>
-
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => handleApprove(fb)}
-                  disabled={isLoading}
-                  className="flex-1 gap-2 bg-green-600 hover:bg-green-700"
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  Aprovar
-                </Button>
-                <Button
-                  onClick={() => handleRejectClick(fb)}
-                  disabled={isLoading}
-                  variant="destructive"
-                  className="flex-1 gap-2"
-                >
-                  <XCircle className="w-4 h-4" />
-                  Rejeitar
-                </Button>
-              </div>
+              <p className="text-3xl font-extrabold tracking-tight">{kpi.value}</p>
+              <p className="text-xs opacity-70 mt-1">{kpi.sub}</p>
             </div>
-          ))
-        ) : (
-          <div className="text-center py-12 bg-white rounded-lg border border-border">
-            <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4 opacity-50" />
-            <p className="text-muted-foreground">Nenhum feedback pendente</p>
-            <p className="text-sm text-muted-foreground mt-1">Todos os feedbacks foram revisados!</p>
           </div>
-        )}
+        ))}
       </div>
 
-      {/* Reject Dialog */}
-      <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rejeitar Feedback</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            {selectedFeedback && (
-              <div className="p-3 bg-muted rounded-lg">
-                <p className="text-sm font-medium mb-1">Mensagem:</p>
-                <p className="text-sm text-muted-foreground">{selectedFeedback.message}</p>
+      {isEmpty ? (
+        <div className="flex flex-col items-center justify-center py-24 text-center">
+          <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-6 shadow-lg">
+            <Shield className="w-10 h-10 text-primary" />
+          </div>
+          <h3 className="text-xl font-bold text-foreground mb-2">Nenhum conteúdo moderado</h3>
+          <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
+            A moderação automática analisa feedbacks e mensagens enviados na plataforma.
+            Conteúdos adequados são aprovados automaticamente.
+          </p>
+          <div className="flex items-center gap-2 mt-6 px-4 py-2 rounded-full bg-muted/50 text-xs text-muted-foreground">
+            <Zap className="w-3.5 h-3.5 text-primary" />
+            Envie um feedback para ver a moderação em ação
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Toolbar */}
+          <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 mb-5">
+            <Tabs value={statusFilter} onValueChange={setStatusFilter} className="w-full lg:w-auto">
+              <TabsList className="h-10 p-1 bg-muted/50">
+                <TabsTrigger value="all" className="text-sm gap-1.5 px-4">
+                  <Users className="w-3.5 h-3.5" /> Todos
+                  <Badge variant="secondary" className="ml-1 h-5 min-w-[20px] text-[10px]">{entries.length}</Badge>
+                </TabsTrigger>
+                <TabsTrigger value="review" className="text-sm gap-1.5 px-4">
+                  <AlertTriangle className="w-3.5 h-3.5" /> Revisão
+                  {stats.review > 0 && <Badge className="ml-1 h-5 min-w-[20px] text-[10px] bg-amber-500">{stats.review}</Badge>}
+                </TabsTrigger>
+                <TabsTrigger value="approved" className="text-sm gap-1.5 px-4">
+                  <CheckCircle className="w-3.5 h-3.5" /> Aprovados
+                </TabsTrigger>
+                <TabsTrigger value="blocked" className="text-sm gap-1.5 px-4">
+                  <XCircle className="w-3.5 h-3.5" /> Bloqueados
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <div className="flex gap-2 ml-auto w-full lg:w-auto">
+              <div className="relative flex-1 lg:flex-initial">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar conteúdo..."
+                  className="pl-9 h-10 w-full lg:w-56"
+                />
               </div>
-            )}
-            <div>
-              <label className="text-sm font-medium mb-2 block">Motivo da rejeição:</label>
-              <Textarea
-                placeholder="Explique por que este feedback está sendo rejeitado..."
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                className="min-h-24"
-              />
+              <Select value={contentTypeFilter} onValueChange={setContentTypeFilter}>
+                <SelectTrigger className="h-10 w-36">
+                  <SelectValue placeholder="Tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os tipos</SelectItem>
+                  <SelectItem value="feedback">Feedback</SelectItem>
+                  <SelectItem value="message">Mensagem</SelectItem>
+                  <SelectItem value="recognition">Reconhecimento</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowRejectDialog(false)}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleRejectSubmit}
-              disabled={isLoading || !rejectReason.trim()}
-              variant="destructive"
-            >
-              Rejeitar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+          {/* Content List */}
+          {filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <Search className="w-10 h-10 text-muted-foreground/30 mb-4" />
+              <p className="font-semibold text-foreground">Nenhum registro encontrado</p>
+              <p className="text-sm text-muted-foreground mt-1">Tente ajustar os filtros ou a busca.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filtered.map((entry) => (
+                <ModerationCard key={entry.id} entry={entry} onClick={() => setDetail(entry)} contentTypeIcon={contentTypeIcon} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <ModerationDetailDialog
+        open={!!detail}
+        onOpenChange={(v) => { if (!v) setDetail(null); }}
+        entry={detail}
+        onApprove={handleApprove}
+        onReject={handleReject}
+      />
     </AppLayout>
+  );
+}
+
+function ModerationCard({
+  entry,
+  onClick,
+  contentTypeIcon,
+}: {
+  entry: ModerationEntry;
+  onClick: () => void;
+  contentTypeIcon: Record<string, any>;
+}) {
+  const statusConfig = {
+    approved: { icon: CheckCircle, label: "Aprovado", accent: "text-emerald-500" },
+    blocked: { icon: XCircle, label: "Bloqueado", accent: "text-destructive" },
+    review: { icon: AlertTriangle, label: "Em revisão", accent: "text-amber-500" },
+    rejected: { icon: ShieldAlert, label: "Rejeitado", accent: "text-destructive" },
+  };
+
+  const config = statusConfig[entry.status] ?? statusConfig.review;
+  const StatusIcon = config.icon;
+  const ContentIcon = contentTypeIcon[entry.contentType] ?? FileText;
+
+  return (
+    <button
+      onClick={onClick}
+      className="w-full text-left rounded-2xl border border-border bg-card p-5 transition-all hover:shadow-lg hover:border-primary/20 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group"
+    >
+      <div className="flex items-start gap-4">
+        {/* Avatar */}
+        <div className="relative shrink-0">
+          <img src={entry.authorAvatar} alt="" className="w-11 h-11 rounded-xl object-cover" />
+          <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-card flex items-center justify-center ${
+            entry.status === "approved" ? "bg-emerald-500" : entry.status === "review" ? "bg-amber-500" : "bg-destructive"
+          }`}>
+            <StatusIcon className="w-2.5 h-2.5 text-white" />
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-sm font-semibold text-foreground">{entry.authorName}</span>
+            {entry.recipientName && (
+              <>
+                <ArrowRight className="w-3 h-3 text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">{entry.recipientName}</span>
+              </>
+            )}
+          </div>
+          <p className="text-sm text-foreground/70 line-clamp-2 leading-relaxed">{entry.contentPreview}</p>
+          
+          {/* Tags */}
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${STATUS_COLORS[entry.status]}`}>
+              <StatusIcon className="w-3 h-3" />
+              {config.label}
+            </span>
+
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/60 text-xs text-muted-foreground">
+              <ContentIcon className="w-3 h-3" />
+              {entry.contentType === "feedback" ? "Feedback" : entry.contentType === "message" ? "Mensagem" : "Reconhecimento"}
+            </span>
+
+            {entry.violations.length > 0 && entry.violations.slice(0, 2).map((v) => (
+              <span key={v} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-destructive/10 text-xs text-destructive font-medium">
+                {VIOLATION_LABELS[v]}
+              </span>
+            ))}
+
+            <span className="text-[11px] text-muted-foreground ml-auto hidden sm:block">
+              {new Date(entry.analyzedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+            </span>
+          </div>
+        </div>
+
+        {/* Action hint */}
+        <div className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="w-9 h-9 rounded-xl bg-muted/60 flex items-center justify-center">
+            <Eye className="w-4 h-4 text-muted-foreground" />
+          </div>
+        </div>
+      </div>
+    </button>
   );
 }
