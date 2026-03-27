@@ -9,6 +9,7 @@ import { DeleteUserDialog } from "@/components/shared/DeleteUserDialog";
 import { useEmployees } from "@/hooks/api/useEmployees";
 import { useDepartments } from "@/hooks/api/useDepartments";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBackendPermissions } from "@/hooks/useBackendPermissions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,9 +32,10 @@ export default function EmployeesPage() {
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [localEmployees, setLocalEmployees] = useState<Employee[]>([]);
 
-  // Check permissions
-  const canEditUsers = user?.role === "ADMIN";
-  const canDeleteUsers = user?.role === "ADMIN";
+  // Check permissions from backend
+  const { hasPermission } = useBackendPermissions();
+  const canEditUsers = hasPermission("users:edit");
+  const canDeleteUsers = hasPermission("users:delete");
 
   const allEmployees = [...employees, ...localEmployees];
 

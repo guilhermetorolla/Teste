@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
+import { PermissionGate } from "./PermissionGate";
 
 interface EmployeeCardProps {
   employee: Employee;
@@ -23,10 +24,14 @@ export function EmployeeCard({ employee, compact, onEdit, onDelete, canEdit, can
   const { user } = useAuth();
   const [showMenu, setShowMenu] = useState(false);
   const hasPermissions = canEdit || canDelete;
+  
+  // Check permissions from backend
+  const canEditUser = canEdit ?? true; // fallback to true if not explicitly set
+  const canDeleteUser = canDelete ?? true;
 
   return (
     <div className="relative group bg-card border border-border rounded-xl p-4 hover:shadow-md hover:border-primary/20 transition-all">
-      {hasPermissions && (
+      <PermissionGate permission="users:edit,users:delete" fallback={null}>
         <DropdownMenu open={showMenu} onOpenChange={setShowMenu}>
           <DropdownMenuTrigger asChild>
             <button className="absolute top-2 right-2 p-1.5 rounded-lg bg-muted/0 hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity">
@@ -49,7 +54,7 @@ export function EmployeeCard({ employee, compact, onEdit, onDelete, canEdit, can
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-      )}
+      </PermissionGate>
       <Link
         to={`/colaboradores/${employee.id}`}
         className="block"
