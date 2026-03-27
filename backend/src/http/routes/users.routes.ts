@@ -6,6 +6,7 @@ import type {
   CreateUserUseCase,
   UpdateUserUseCase,
   SetUserStatusUseCase,
+  DeleteUserUseCase,
 } from "@application/use-cases/users/UserUseCases";
 import type { buildAuthMiddleware } from "@http/middlewares/auth.middleware";
 
@@ -31,6 +32,7 @@ export function userRoutes(
   createUser: CreateUserUseCase,
   updateUser: UpdateUserUseCase,
   setStatus: SetUserStatusUseCase,
+  deleteUser: DeleteUserUseCase,
   auth: ReturnType<typeof buildAuthMiddleware>
 ) {
   return async (app: FastifyInstance) => {
@@ -81,6 +83,16 @@ export function userRoutes(
       async (req, reply) => {
         const { active } = z.object({ active: z.boolean() }).parse(req.body);
         const result = await setStatus.execute(req.params.id, active);
+        return reply.send({ success: true, data: result });
+      }
+    );
+
+    // DELETE /users/:id
+    app.delete<{ Params: { id: string } }>(
+      "/:id",
+      { preHandler: adminOnly },
+      async (req, reply) => {
+        const result = await deleteUser.execute(req.params.id);
         return reply.send({ success: true, data: result });
       }
     );

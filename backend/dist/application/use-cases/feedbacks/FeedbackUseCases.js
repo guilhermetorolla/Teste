@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RejectFeedbackUseCase = exports.ApproveFeedbackUseCase = exports.CreateFeedbackUseCase = exports.GetFeedbackByIdUseCase = exports.ListFeedbacksUseCase = void 0;
-const AppError_1 = require("../../../shared/errors/AppError");
-const pagination_1 = require("../../../shared/utils/pagination");
+const AppError_1 = require("@shared/errors/AppError");
+const pagination_1 = require("@shared/utils/pagination");
 // ─── List Feedbacks ───────────────────────────────────────────────────────────
 class ListFeedbacksUseCase {
     feedbackRepo;

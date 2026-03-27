@@ -5,8 +5,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.JwtTokenService = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const AppError_1 = require("../../shared/errors/AppError");
-const env_1 = require("../config/env");
+const AppError_1 = require("@shared/errors/AppError");
+const env_1 = require("@infra/config/env");
 /**
  * Implementação com jsonwebtoken.
  *

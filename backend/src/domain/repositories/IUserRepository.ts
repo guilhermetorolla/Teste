@@ -22,4 +22,5 @@ export interface IUserRepository {
   update(id: string, input: UpdateUserInput): Promise<User>;
   updatePassword(id: string, passwordHash: string): Promise<void>;
   setActive(id: string, active: boolean): Promise<void>;
+  delete(id: string): Promise<void>;
 }

@@ -118,3 +118,16 @@ export class SetUserStatusUseCase {
     return { id, active };
   }
 }
+
+// ─── Delete User ──────────────────────────────────────────────────────────────
+
+export class DeleteUserUseCase {
+  constructor(private userRepo: IUserRepository) {}
+
+  async execute(id: string) {
+    const user = await this.userRepo.findById(id);
+    if (!user) throw new NotFoundError("Usuário");
+    await this.userRepo.delete(id);
+    return { id, deleted: true };
+  }
+}

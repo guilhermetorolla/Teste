@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.GetMeUseCase = void 0;
-const AppError_1 = require("../../../shared/errors/AppError");
+const AppError_1 = require("@shared/errors/AppError");
 class GetMeUseCase {
     userRepo;
     constructor(userRepo) {

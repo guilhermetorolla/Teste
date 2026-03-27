@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SetUserStatusUseCase = exports.UpdateUserUseCase = exports.CreateUserUseCase = exports.GetUserByIdUseCase = exports.ListUsersUseCase = void 0;
-const AppError_1 = require("../../../shared/errors/AppError");
-const pagination_1 = require("../../../shared/utils/pagination");
+exports.DeleteUserUseCase = exports.SetUserStatusUseCase = exports.UpdateUserUseCase = exports.CreateUserUseCase = exports.GetUserByIdUseCase = exports.ListUsersUseCase = void 0;
+const AppError_1 = require("@shared/errors/AppError");
+const pagination_1 = require("@shared/utils/pagination");
 // ─── List Users ───────────────────────────────────────────────────────────────
 class ListUsersUseCase {
     userRepo;
@@ -101,3 +101,18 @@ class SetUserStatusUseCase {
     }
 }
 exports.SetUserStatusUseCase = SetUserStatusUseCase;
+// ─── Delete User ──────────────────────────────────────────────────────────────
+class DeleteUserUseCase {
+    userRepo;
+    constructor(userRepo) {
+        this.userRepo = userRepo;
+    }
+    async execute(id) {
+        const user = await this.userRepo.findById(id);
+        if (!user)
+            throw new AppError_1.NotFoundError("Usuário");
+        await this.userRepo.delete(id);
+        return { id, deleted: true };
+    }
+}
+exports.DeleteUserUseCase = DeleteUserUseCase;
