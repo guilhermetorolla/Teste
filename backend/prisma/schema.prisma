@@ -1,0 +1,318 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  EMPLOYEE
+  LEADER
+  MANAGER
+  ADMIN
+}
+
+enum FeedbackStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum MuralEventType {
+  FEEDBACK_APPROVED
+  ACHIEVEMENT
+  ANNOUNCEMENT
+  CUSTOM
+}
+
+enum AutomationEventType {
+  FEEDBACK_APPROVED
+  PRIZE_REDEEMED
+  MURAL_DISPLAY
+  CUSTOM
+}
+
+enum AutomationEventStatus {
+  PENDING
+  DISPATCHED
+  FAILED
+  CANCELLED
+}
+
+enum NotificationType {
+  FEEDBACK_RECEIVED
+  FEEDBACK_APPROVED
+  FEEDBACK_REJECTED
+  PRIZE_REDEEMED
+  ANNOUNCEMENT
+  SYSTEM
+}
+
+enum PrizeRedemptionStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+// ─── User ─────────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EMPLOYEE)
+  departmentId String?
+  avatarUrl    String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department        Department?        @relation(fields: [departmentId], references: [id])
+  sentFeedbacks     Feedback[]         @relation("SentFeedbacks")
+  receivedFeedbacks Feedback[]         @relation("ReceivedFeedbacks")
+  approvedFeedbacks Feedback[]         @relation("ApprovedFeedbacks")
+  pointTransactions PointTransaction[]
+  notifications     Notification[]
+  prizeRedemptions  PrizeRedemption[]
+  roleOverrides     UserRoleOverride[]
+
+  @@map("users")
+}
+
+// ─── Department ───────────────────────────────────────────────────────────────
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users     User[]
+  feedbacks Feedback[]
+
+  @@map("departments")
+}
+
+// ─── CultureValue ─────────────────────────────────────────────────────────────
+
+model CultureValue {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  icon        String   @default("Star")
+  color       String   @default("222 73% 33%")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  feedbacks Feedback[]
+
+  @@map("culture_values")
+}
+
+// ─── Feedback ─────────────────────────────────────────────────────────────────
+
+model Feedback {
+  id              String         @id @default(uuid())
+  senderId        String
+  receiverId      String
+  departmentId    String?
+  cultureValueId  String
+  message         String
+  coins           Int
+  status          FeedbackStatus @default(PENDING)
+  approvedById    String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  sender       User          @relation("SentFeedbacks", fields: [senderId], references: [id])
+  receiver     User          @relation("ReceivedFeedbacks", fields: [receiverId], references: [id])
+  approvedBy   User?         @relation("ApprovedFeedbacks", fields: [approvedById], references: [id])
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  cultureValue CultureValue  @relation(fields: [cultureValueId], references: [id])
+  transactions PointTransaction[]
+  muralEvents  MuralEvent[]
+
+  @@map("feedbacks")
+}
+
+// ─── PointTransaction (Wallet) ────────────────────────────────────────────────
+
+model PointTransaction {
+  id           String          @id @default(uuid())
+  userId       String
+  feedbackId   String?
+  redemptionId String?
+  points       Int
+  type         TransactionType
+  description  String?
+  createdAt    DateTime        @default(now())
+
+  user       User              @relation(fields: [userId], references: [id])
+  feedback   Feedback?         @relation(fields: [feedbackId], references: [id])
+  redemption PrizeRedemption?  @relation(fields: [redemptionId], references: [id])
+
+  @@map("point_transactions")
+}
+
+// ─── Permission (RBAC) ───────────────────────────────────────────────────────
+
+model Permission {
+  id          String   @id @default(uuid())
+  module      String
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions RolePermission[]
+
+  @@unique([module, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String   @id @default(uuid())
+  role         Role
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([role, permissionId])
+  @@map("role_permissions")
+}
+
+/// Override individual de permissão para um user específico (grant/deny)
+model UserRoleOverride {
+  id           String   @id @default(uuid())
+  userId       String
+  permissionId String
+  granted      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, permissionId])
+  @@map("user_role_overrides")
+}
+
+// ─── MuralEvent ───────────────────────────────────────────────────────────────
+
+model MuralEvent {
+  id            String         @id @default(uuid())
+  type          MuralEventType
+  feedbackId    String?
+  title         String
+  message       String
+  imageUrl      String?
+  authorName    String?
+  recipientName String?
+  highlight     Boolean        @default(false)
+  active        Boolean        @default(true)
+  expiresAt     DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  feedback Feedback? @relation(fields: [feedbackId], references: [id])
+
+  @@map("mural_events")
+}
+
+// ─── Prize ────────────────────────────────────────────────────────────────────
+
+model Prize {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  imageUrl    String?
+  cost        Int
+  stock       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  redemptions PrizeRedemption[]
+
+  @@map("prizes")
+}
+
+model PrizeRedemption {
+  id        String                @id @default(uuid())
+  userId    String
+  prizeId   String
+  cost      Int
+  status    PrizeRedemptionStatus @default(PENDING)
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  user         User              @relation(fields: [userId], references: [id])
+  prize        Prize             @relation(fields: [prizeId], references: [id])
+  transactions PointTransaction[]
+
+  @@map("prize_redemptions")
+}
+
+// ─── AutomationEvent ──────────────────────────────────────────────────────────
+
+model AutomationEvent {
+  id           String                @id @default(uuid())
+  type         AutomationEventType
+  status       AutomationEventStatus @default(PENDING)
+  payload      Json
+  sourceId     String?
+  sourceType   String?
+  retries      Int                   @default(0)
+  lastError    String?
+  dispatchedAt DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([type, status])
+  @@map("automation_events")
+}
+
+model AutomationConfig {
+  id        String              @id @default(uuid())
+  eventType AutomationEventType
+  endpoint  String?
+  method    String              @default("POST")
+  headers   Json?
+  active    Boolean             @default(true)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([eventType])
+  @@map("automation_configs")
+}
+
+// ─── Notification ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@map("notifications")
+}
